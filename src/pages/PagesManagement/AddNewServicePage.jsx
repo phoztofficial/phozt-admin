@@ -7,6 +7,7 @@ import MainVendors from '../../components/Page HomePage/MainVendor';
 import Reviews from '../../components/Page HomePage/ServiceReviews';
 import Faqs from '../../components/Page HomePage/Faqs';
 import RatingSchema from '../../components/Page HomePage/RatingSchema';
+import ServicePricingPackages from '../../components/Page HomePage/ServicePricingPackages';
 import {
   createServicePage,
   updateServicePage,
@@ -65,6 +66,11 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       reviewCount: '',
       bestRating: 5,
       worstRating: 1
+    },
+    pricingPackages: {
+      sectionTitle: '',
+      description: '',
+      packages: []
     }
   });
 
@@ -75,6 +81,7 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     'Internal Links',
     'Main Vendors', // Only Main Vendors tab
     'Reviews',
+    'Pricing Packages',
     'FAQs',
     'Rating Schema',
     'Top Searches'
@@ -155,6 +162,11 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
             reviewCount: '',
             bestRating: 5,
             worstRating: 1
+          },
+          pricingPackages: currentServicePage.pricingPackages || {
+            sectionTitle: '',
+            description: '',
+            packages: []
           }
         });
       }
@@ -332,7 +344,8 @@ const handleSubmit = () => {
     reviews: formData.reviews,
     topSearches: formData.topSearches,
     faqs: formData.faqs,
-    ratingSchema: formData.ratingSchema
+    ratingSchema: formData.ratingSchema,
+    pricingPackages: formData.pricingPackages
   };
 
   console.log('Data being sent to server:', dataToSend);
@@ -640,6 +653,19 @@ const handleSubmit = () => {
                 setFormData(prev => ({
                   ...prev,
                   reviews: reviewsData
+                }));
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {activeTab === 'Pricing Packages' && (
+            <ServicePricingPackages
+              pricingPackagesData={formData.pricingPackages}
+              onUpdate={(pricingPackagesData) => {
+                setFormData(prev => ({
+                  ...prev,
+                  pricingPackages: pricingPackagesData
                 }));
               }}
               disabled={isSubmitting}

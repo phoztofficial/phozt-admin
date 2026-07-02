@@ -17,6 +17,10 @@ import {
   rectSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { toast } from 'react-toastify';
+
+const MAX_PORTFOLIO_IMAGES = 20;
+const MAX_PORTFOLIO_IMAGE_SIZE = 10 * 1024 * 1024;
 
 // Sortable Image Component
 const SortableImage = ({ id, preview, index, onRemove }) => {
@@ -287,6 +291,24 @@ const AddVendorCard = ({ onAdd, onClose, editMode = false, initialData = null, s
   const handlePortfolioImageUpload = (e) => {
     const files = Array.from(e.target.files);
     if (!files.length) return;
+
+    if (formData.portfolioPreviews.length + files.length > MAX_PORTFOLIO_IMAGES) {
+      toast.error(`A vendor can have at most ${MAX_PORTFOLIO_IMAGES} portfolio images`);
+      e.target.value = '';
+      return;
+    }
+
+    if (files.some((file) => !file.type.startsWith('image/'))) {
+      toast.error('Only image files can be added to the portfolio');
+      e.target.value = '';
+      return;
+    }
+
+    if (files.some((file) => file.size > MAX_PORTFOLIO_IMAGE_SIZE)) {
+      toast.error('Each portfolio image must be 10 MB or smaller');
+      e.target.value = '';
+      return;
+    }
 
     // Create new arrays by appending to existing ones
     const newPortfolioImages = [...formData.portfolioImages];
@@ -623,7 +645,7 @@ const AddVendorCard = ({ onAdd, onClose, editMode = false, initialData = null, s
 
               {/* Instructions */}
               <p className="text-xs text-gray-500 mt-2">
-                Click "Add More" to select multiple images, then drag to reorder
+                Up to 20 images, 10 MB each. Drag images to reorder.
               </p>
             </div>
           </div>

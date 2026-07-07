@@ -890,7 +890,7 @@ export const apiCreateArticle = (formData) =>
   });
 
 export const apiGetAllArticles = () => AdminAPI.get('/articles');
-export const apiGetArticleById = (id) => AdminAPI.get(`../articles/${id}`);
+export const apiGetArticleById = (id) => AdminAPI.get(`/articles/${id}`);
 export const apiUpdateArticle = (id, formData) =>
   AdminAPI.put(`/articles/${id}`, formData, {
     headers: {

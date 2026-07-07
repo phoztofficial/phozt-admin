@@ -395,6 +395,7 @@ import draft from '../../assets/Icons/draft.png';
 import edit1 from '../../assets/Icons/edit1.png';
 import delete1 from '../../assets/Icons/delete1.png';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import {
   apiGetAllArticles,
   apiDeleteArticle,
@@ -408,6 +409,7 @@ const ArticlesMain = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [deleteModal, setDeleteModal] = useState({ open: false, id: null });
   const [totalViews, setTotalViews] = useState(0);
+  const [deletingId, setDeletingId] = useState(null);
 
   const navigate = useNavigate();
   const articlesPerPage = 10;
@@ -447,11 +449,17 @@ const ArticlesMain = () => {
   //  DELETE ARTICLE
   const handleDelete = async (id) => {
     try {
+      setDeletingId(id);
       await apiDeleteArticle(id);
+      setArticles((current) => current.filter((articleItem) => articleItem._id !== id));
+      setTotalCount((current) => Math.max(0, current - 1));
       setDeleteModal({ open: false, id: null });
-      fetchArticles();
+      toast.success('Article deleted successfully');
     } catch (error) {
       console.error('Delete article error:', error);
+      toast.error(error.response?.data?.message || 'Failed to delete article');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -711,9 +719,10 @@ const ArticlesMain = () => {
               </button>
               <button
                 onClick={() => handleDelete(deleteModal.id)}
-                className="px-4 py-2 border border-black bg-red-500 text-white"
+                disabled={deletingId === deleteModal.id}
+                className="px-4 py-2 border border-black bg-red-500 text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Delete
+                {deletingId === deleteModal.id ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </div>

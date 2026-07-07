@@ -20,7 +20,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { toast } from 'react-toastify';
 
-const MAX_PORTFOLIO_IMAGES = 20;
+const MAX_PORTFOLIO_IMAGES = 50;
 const MAX_PORTFOLIO_IMAGE_SIZE = 10 * 1024 * 1024;
 
 // Sortable Image Component
@@ -631,7 +631,7 @@ const AddServiceVendorCard = ({ onAdd, onClose, editMode = false, initialData = 
 
               {/* Instructions */}
               <p className="text-xs text-gray-500 mt-2">
-                Up to 20 images, 10 MB each. Save, then drag images to reorder.
+                Up to 50 images, 10 MB each. Save, then drag images to reorder.
               </p>
             </div>
           </div>

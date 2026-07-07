@@ -203,21 +203,23 @@ const ServicePages = () => {
     }
   };
 
-  const handleDelete = (servicePageId) => {
+  const handleDelete = async (servicePageId) => {
     if (
       window.confirm(
         'Are you sure you want to delete this service page? This action cannot be undone.',
       )
     ) {
       console.log('Deleting service page:', servicePageId);
-      dispatch(deleteServicePage(servicePageId))
-        .then(() => {
-          // Refresh the list after deletion
-          fetchServicePages(1);
-        })
-        .catch((err) => {
-          console.error('Error deleting service page:', err);
-        });
+      try {
+        await dispatch(deleteServicePage(servicePageId)).unwrap();
+        const pageToLoad =
+          servicePages.length === 1 && pagination.currentPage > 1
+            ? pagination.currentPage - 1
+            : pagination.currentPage;
+        fetchServicePages(pageToLoad);
+      } catch (err) {
+        console.error('Error deleting service page:', err);
+      }
     }
   };
 

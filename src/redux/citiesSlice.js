@@ -232,7 +232,8 @@ const citiesSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Fetch all cities
+      // Fetch all cities (read-only — does NOT set success, to avoid
+      // triggering success-watching effects and causing refetch loops)
       .addCase(fetchCities.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -240,14 +241,13 @@ const citiesSlice = createSlice({
       .addCase(fetchCities.fulfilled, (state, action) => {
         state.loading = false;
         state.cities = action.payload.data || [];
-        state.success = true;
       })
       .addCase(fetchCities.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
 
-      // Fetch cities with pagination
+      // Fetch cities with pagination (read-only — does NOT set success)
       .addCase(fetchCitiesWithPagination.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -261,14 +261,13 @@ const citiesSlice = createSlice({
           totalCities: action.payload.totalCities || 0,
           limit: action.payload.limit || 10
         };
-        state.success = true;
       })
       .addCase(fetchCitiesWithPagination.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
 
-      // Fetch single city
+      // Fetch single city (read-only — does NOT set success)
       .addCase(fetchCityById.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -276,7 +275,6 @@ const citiesSlice = createSlice({
       .addCase(fetchCityById.fulfilled, (state, action) => {
         state.loading = false;
         state.currentCity = action.payload.data;
-        state.success = true;
       })
       .addCase(fetchCityById.rejected, (state, action) => {
         state.loading = false;
@@ -436,7 +434,7 @@ const citiesSlice = createSlice({
         state.success = false;
       })
 
-      // Fetch areas by city
+      // Fetch areas by city (read-only — does NOT set success)
       .addCase(fetchAreasByCity.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -444,14 +442,14 @@ const citiesSlice = createSlice({
       .addCase(fetchAreasByCity.fulfilled, (state, action) => {
         state.loading = false;
         state.areas = action.payload.data || [];
-        state.success = true;
       })
       .addCase(fetchAreasByCity.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
 
-      // Fetch city statistics
+      // Fetch city statistics (read-only — does NOT set success, to avoid
+      // triggering success-watching effects and causing refetch loops)
       .addCase(fetchCityStatistics.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -459,14 +457,13 @@ const citiesSlice = createSlice({
       .addCase(fetchCityStatistics.fulfilled, (state, action) => {
         state.loading = false;
         state.statistics = action.payload.data;
-        state.success = true;
       })
       .addCase(fetchCityStatistics.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
 
-      // Search cities
+      // Search cities (read-only — does NOT set success)
       .addCase(searchCities.pending, (state) => {
         state.isSearching = true;
         state.error = null;
@@ -474,7 +471,6 @@ const citiesSlice = createSlice({
       .addCase(searchCities.fulfilled, (state, action) => {
         state.isSearching = false;
         state.searchResults = action.payload.data || [];
-        state.success = true;
       })
       .addCase(searchCities.rejected, (state, action) => {
         state.isSearching = false;

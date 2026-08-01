@@ -1,49 +1,60 @@
-import React from 'react';
+import React from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
-} from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import Leads from './pages/LeadsManagement/LeadsManagement';
-import AdminLogin from './pages/AdminAuth/AdminLogin';
-import AdminForgotPassword from './pages/AdminAuth/AdminForgotPassword';
-import AdminOtpVerify from './pages/AdminAuth/AdminOtpVerify';
-import AdminResetPassword from './pages/AdminAuth/AdminResetPassword';
-import VendorGroup from './pages/LeadsManagement/VendorGroup';
-import CreateLeadGroup from './pages/LeadsManagement/CreateLeadGroup';
-import CreateNewLead from './pages/LeadsManagement/CreateNewLead';
-import DistributionMethod from './pages/LeadsManagement/DistributionMethod';
-import PagesManagementDashboard from './pages/PagesManagement/PagesManagementDashboard';
-import KnowUs from './../src/components/Page Management/KnowUs';
-import ServicesList from './pages/PagesManagement/ServicesList';
-import HomePages from './pages/PagesManagement/HomePages';
-import ServicePages from './pages/PagesManagement/ServicePages';
-import VendorMain from './pages/Vendors/VendorMain';
-import CreateVendorGroup from './pages/Vendors/CreateVendorGroup';
-import CategoryDetail from './pages/Vendors/CategoryDetail';
-import EditCategoryDetails from './pages/Vendors/EditCategoryDeatails';
-import CategoryPortfolio from './pages/Vendors/CategoryPortfolio';
-import ViewAll from './pages/Vendors/ViewAll';
-import CityManagement from './pages/Cities/CityManagement';
-import LocalAreaDetails from './pages/Cities/LocalAreaDetails';
-import ArticlesMain from './pages/Articles/ArticlesMain';
-import AddArticle from './pages/Articles/AddArticle';
-import EditArticle from './pages/Articles/EditArticle';
-import Home from './pages/HomePage/Home';
-import VendorSignIn from './pages/VendorLogin/VendorSignIn';
-import VendorOtpVerify from './pages/VendorLogin/VendorOtpVerify';
-import VendorSignUp from './pages/VendorLogin/VendorSignUp';
-import VendorDashboard from './pages/VendorLogin/VendorDashboard';
-import VendorInfo from './pages/VendorLogin/VendorInfo';
-import VendorPortfolio from './pages/VendorLogin/VendorPortfolio';
-import ProtectedAdminRoute from './components/ProtectedAdminRoute';
-import ProtectedVendorRoute from './components/ProtectedVendorRoute';
-import DropdownManagement from './pages/PagesManagement/DropdownManagement';
-import AddEvents from './pages/PagesManagement/AddEvents';
-import CustomerDatabase from './pages/CostumerDatabae/CustomerDatabaseMain';
-import ViewAllPortfolio from './pages/Vendors/Viewallportfolio';
+} from "react-router-dom";
+import { useSelector } from "react-redux";
+
+import Leads from "./pages/LeadsManagement/LeadsManagement";
+import AdminLogin from "./pages/AdminAuth/AdminLogin";
+import AdminForgotPassword from "./pages/AdminAuth/AdminForgotPassword";
+import AdminOtpVerify from "./pages/AdminAuth/AdminOtpVerify";
+import AdminResetPassword from "./pages/AdminAuth/AdminResetPassword";
+
+import VendorGroup from "./pages/LeadsManagement/VendorGroup";
+import CreateLeadGroup from "./pages/LeadsManagement/CreateLeadGroup";
+import CreateNewLead from "./pages/LeadsManagement/CreateNewLead";
+import DistributionMethod from "./pages/LeadsManagement/DistributionMethod";
+
+import PagesManagementDashboard from "./pages/PagesManagement/PagesManagementDashboard";
+import KnowUs from "./components/Page Management/KnowUs";
+import ServicesList from "./pages/PagesManagement/ServicesList";
+import HomePages from "./pages/PagesManagement/HomePages";
+import ServicePages from "./pages/PagesManagement/ServicePages";
+import DropdownManagement from "./pages/PagesManagement/DropdownManagement";
+import AddEvents from "./pages/PagesManagement/AddEvents";
+import CoursesMentorsManagement from "./pages/PagesManagement/CoursesMentorsManagement";
+
+import VendorMain from "./pages/Vendors/VendorMain";
+import CreateVendorGroup from "./pages/Vendors/CreateVendorGroup";
+import CategoryDetail from "./pages/Vendors/CategoryDetail";
+import EditCategoryDetails from "./pages/Vendors/EditCategoryDeatails";
+import CategoryPortfolio from "./pages/Vendors/CategoryPortfolio";
+import ViewAll from "./pages/Vendors/ViewAll";
+import ViewAllPortfolio from "./pages/Vendors/Viewallportfolio";
+
+import CityManagement from "./pages/Cities/CityManagement";
+import LocalAreaDetails from "./pages/Cities/LocalAreaDetails";
+
+import ArticlesMain from "./pages/Articles/ArticlesMain";
+import AddArticle from "./pages/Articles/AddArticle";
+import EditArticle from "./pages/Articles/EditArticle";
+
+import CustomerDatabase from "./pages/CostumerDatabae/CustomerDatabaseMain";
+
+import Home from "./pages/HomePage/Home";
+
+import VendorSignIn from "./pages/VendorLogin/VendorSignIn";
+import VendorOtpVerify from "./pages/VendorLogin/VendorOtpVerify";
+import VendorSignUp from "./pages/VendorLogin/VendorSignUp";
+import VendorDashboard from "./pages/VendorLogin/VendorDashboard";
+import VendorInfo from "./pages/VendorLogin/VendorInfo";
+import VendorPortfolio from "./pages/VendorLogin/VendorPortfolio";
+
+import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
+import ProtectedVendorRoute from "./components/ProtectedVendorRoute";
 
 export default function App() {
   const { isAuthenticated } = useSelector((state) => state.admin);
@@ -59,9 +70,20 @@ export default function App() {
         />
         <Route path="/admin-otp" element={<AdminOtpVerify />} />
         <Route path="/admin-reset-password" element={<AdminResetPassword />} />
+
         <Route path="/vendor-login" element={<VendorSignIn />} />
         <Route path="/vendor-verify" element={<VendorOtpVerify />} />
         <Route path="/vendor-register" element={<VendorSignUp />} />
+
+        {/* Courses & Mentors */}
+        <Route
+          path="/courses-mentors"
+          element={
+            <ProtectedAdminRoute>
+              <CoursesMentorsManagement />
+            </ProtectedAdminRoute>
+          }
+        />
 
         {/* Protected Admin Routes */}
         <Route
@@ -72,6 +94,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/"
           element={
@@ -80,6 +103,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/customer-database"
           element={
@@ -88,6 +112,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/vendor-group"
           element={
@@ -96,6 +121,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/create-lead-group"
           element={
@@ -104,6 +130,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/create-new-lead"
           element={
@@ -112,6 +139,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/distribution-method"
           element={
@@ -120,6 +148,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/pages-management-dashboard"
           element={
@@ -146,6 +175,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/services-list"
           element={
@@ -154,6 +184,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/know-us"
           element={
@@ -162,6 +193,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/home-page"
           element={
@@ -179,6 +211,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/vendor"
           element={
@@ -196,6 +229,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/category-detail"
           element={
@@ -204,6 +238,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/edit-vendor/:id"
           element={
@@ -212,6 +247,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/category-portfolio"
           element={
@@ -220,6 +256,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/View-all"
           element={
@@ -228,6 +265,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/city-management"
           element={
@@ -236,6 +274,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/local-area-details"
           element={
@@ -244,6 +283,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/articles"
           element={
@@ -252,6 +292,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/edit-article"
           element={
@@ -260,6 +301,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/view-all-portfolio"
           element={
@@ -268,6 +310,7 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
         <Route
           path="/add-article"
           element={
@@ -277,8 +320,7 @@ export default function App() {
           }
         />
 
-        {/* Vendor Routes (keep these separate) */}
-        {/* <Route path="/vendor-dashboard" element={<VendorDashboard />} /> */}
+        {/* Vendor Routes */}
         <Route
           path="/vendor-dashboard"
           element={
@@ -292,12 +334,12 @@ export default function App() {
         <Route path="/vendor-portfolio" element={<VendorPortfolio />} />
         <Route path="/home" element={<Home />} />
 
-        {/* Redirect root to admin login if not authenticated */}
+        {/* Redirect */}
         <Route
           path="*"
           element={
             <Navigate
-              to={isAuthenticated ? '/admin-dashboard' : '/admin-login'}
+              to={isAuthenticated ? "/admin-dashboard" : "/admin-login"}
               replace
             />
           }

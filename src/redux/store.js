@@ -8,6 +8,8 @@ import footerReducer from './footerSlice';
 import citiesReducer from './citiesSlice';
 import homePagesReducer from './homePageSlice';
 import servicePagesReducer from './servicePageSlice'; // Add this import
+import courseReducer from "./courseSlice";
+import mentorReducer from "./mentorSlice";
 
 const store = configureStore({
   reducer: {
@@ -15,11 +17,15 @@ const store = configureStore({
     admin: adminReducer,
     navigation: navigationReducer,
     header: headerReducer,
-    image: imageReducer, 
-    footer: footerReducer, 
+    image: imageReducer,
+    footer: footerReducer,
     cities: citiesReducer,
     homepages: homePagesReducer,
-    servicepages: servicePagesReducer, // Add this line
+    servicepages: servicePagesReducer,
+
+    // ADD THESE
+    courses: courseReducer,
+    mentors: mentorReducer,
   },
 });
 

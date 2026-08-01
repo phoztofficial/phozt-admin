@@ -1,4 +1,3 @@
-// components/CityManagement.jsx
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Plus, Loader2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -14,20 +13,30 @@ import {
   clearSuccess,
   fetchCitiesWithPagination,
   createNewCity,
+  updateCity,
 } from '../../redux/citiesSlice';
 
 const CityManagement = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
+  
+  // Modal States
   const [showAddCityModal, setShowAddCityModal] = useState(false);
+  const [showEditCityModal, setShowEditCityModal] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form States
   const [formData, setFormData] = useState({
     cityName: '',
     pinCode: '',
     isActive: true,
     areas: [],
+    proCount: 0,
   });
+  const [cityImageFile, setCityImageFile] = useState(null);
+  const [cityImagePreview, setCityImagePreview] = useState(null);
   const [errors, setErrors] = useState({});
 
   const navigate = useNavigate();
@@ -46,20 +55,24 @@ const CityManagement = () => {
   // Handle success/error messages
   useEffect(() => {
     if (success) {
-      // Close modal and refresh data on successful city creation
       if (showAddCityModal) {
         setShowAddCityModal(false);
         resetForm();
-        dispatch(fetchCities());
-        dispatch(fetchCityStatistics());
       }
+      if (showEditCityModal) {
+        setShowEditCityModal(false);
+        resetForm();
+      }
+      dispatch(fetchCities());
+      dispatch(fetchCityStatistics());
       dispatch(clearSuccess());
     }
     if (error) {
       console.error('Error:', error);
+      setErrors((prev) => ({ ...prev, submit: error }));
       dispatch(clearError());
     }
-  }, [success, error, dispatch, showAddCityModal]);
+  }, [success, error, dispatch, showAddCityModal, showEditCityModal]);
 
   // Form validation
   const validateForm = () => {
@@ -89,7 +102,6 @@ const CityManagement = () => {
       [name]: type === 'checkbox' ? checked : value,
     }));
 
-    // Clear error for this field when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({
         ...prev,
@@ -98,42 +110,40 @@ const CityManagement = () => {
     }
   };
 
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // Handle file input
+  const handleCityImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (!validateForm()) {
-      return;
+    if (cityImagePreview && cityImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(cityImagePreview);
     }
 
-    setIsSubmitting(true);
-
-    try {
-      await dispatch(createNewCity(formData)).unwrap();
-      // Success is handled in useEffect
-    } catch (err) {
-      console.error('Failed to create city:', err);
-      setErrors((prev) => ({
-        ...prev,
-        submit: err || 'Failed to create city',
-      }));
-    } finally {
-      setIsSubmitting(false);
-    }
+    setCityImageFile(file);
+    setCityImagePreview(URL.createObjectURL(file));
   };
 
-  // Reset form data
+  // Reset form data & clear memory object URLs
   const resetForm = () => {
     setFormData({
       cityName: '',
       pinCode: '',
       isActive: true,
       areas: [],
+      proCount: 0,
     });
+
+    if (cityImagePreview && cityImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(cityImagePreview);
+    }
+
+    setCityImageFile(null);
+    setCityImagePreview(null);
+    setSelectedCity(null);
     setErrors({});
   };
 
-  // Handle modal open/close
+  // Modal Controls
   const handleOpenAddCityModal = () => {
     resetForm();
     setShowAddCityModal(true);
@@ -144,8 +154,93 @@ const CityManagement = () => {
     resetForm();
   };
 
+  const handleOpenEditCityModal = (city) => {
+    setSelectedCity(city);
+    setFormData({
+      cityName: city.cityName || '',
+      pinCode: city.pinCode || '',
+      isActive: city.isActive ?? true,
+      areas: city.areas || [],
+      proCount: city.proCount ?? 0,
+    });
+    setCityImagePreview(city.cityImage || null);
+    setShowEditCityModal(true);
+  };
+
+  const handleCloseEditCityModal = () => {
+    setShowEditCityModal(false);
+    resetForm();
+  };
+
+  // Handle Add Form Submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const data = new FormData();
+      data.append('cityName', formData.cityName);
+      data.append('pinCode', formData.pinCode);
+      data.append('isActive', formData.isActive);
+      data.append('proCount', formData.proCount);
+      data.append('areas', JSON.stringify(formData.areas));
+
+      if (cityImageFile) {
+        data.append('cityImage', cityImageFile);
+      }
+
+      await dispatch(createNewCity(data)).unwrap();
+    } catch (err) {
+      console.error(err);
+      setErrors((prev) => ({
+        ...prev,
+        submit: err || 'Failed to create city',
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle Edit Form Submission
+  const handleUpdateCity = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const data = new FormData();
+      data.append('cityName', formData.cityName);
+      data.append('pinCode', formData.pinCode);
+      data.append('isActive', formData.isActive);
+      data.append('proCount', formData.proCount);
+      data.append('areas', JSON.stringify(formData.areas));
+
+      if (cityImageFile) {
+        data.append('cityImage', cityImageFile);
+      }
+
+      await dispatch(
+        updateCity({
+          id: selectedCity._id,
+          cityData: data,
+        })
+      ).unwrap();
+    } catch (err) {
+      console.error(err);
+      setErrors((prev) => ({
+        ...prev,
+        submit: err || 'Failed to update city',
+      }));
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   // Handle status toggle
-  const handleToggleStatus = async (cityId, currentStatus) => {
+  const handleToggleStatus = async (cityId) => {
     await dispatch(toggleCityStatus(cityId));
     dispatch(fetchCities());
   };
@@ -164,17 +259,17 @@ const CityManagement = () => {
       setPage(newPage);
       dispatch(fetchCitiesWithPagination({ page: newPage, limit: 10 }));
     },
-    [dispatch],
+    [dispatch]
   );
 
-  // Filter cities locally based on search term
+  // Local filtering
   const filteredCities = cities.filter(
     (city) =>
       city.cityName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      city.pinCode.includes(searchTerm),
+      city.pinCode.includes(searchTerm)
   );
 
-  // Format areas for display
+  // Format area display helper
   const formatAreas = (areas) => {
     if (!areas || areas.length === 0) return 'No areas added';
     return (
@@ -185,18 +280,15 @@ const CityManagement = () => {
     );
   };
 
-  // Calculate total areas from all cities
   const totalAreas = cities.reduce(
     (sum, city) => sum + (city.totalLocalAreas || 0),
-    0,
+    0
   );
 
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main Content */}
       <div className="flex-1 flex ml-64 flex-col">
         {/* Header */}
         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
@@ -261,7 +353,7 @@ const CityManagement = () => {
                 </div>
               </div>
 
-              {/* Search and Add */}
+              {/* Search and Add Button */}
               <div className="flex gap-3 mb-4">
                 <div className="flex-1 relative">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-black" />
@@ -297,7 +389,7 @@ const CityManagement = () => {
                 </div>
               )}
 
-              {/* City Cards */}
+              {/* City Grid */}
               {!loading && !error && (
                 <>
                   <div className="grid grid-cols-3 gap-4">
@@ -317,7 +409,14 @@ const CityManagement = () => {
                           })
                         }
                       >
-                        {/* City Header with Active/Inactive */}
+                        {city.cityImage && (
+                          <img
+                            src={city.cityImage}
+                            alt={city.cityName}
+                            className="w-full h-40 object-cover rounded mb-4"
+                          />
+                        )}
+
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="font-semibold text-black text-lg">
                             {city.cityName}
@@ -326,11 +425,24 @@ const CityManagement = () => {
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleToggleStatus(city._id, city.isActive);
+                                handleToggleStatus(city._id);
                               }}
-                              className={`px-3 py-1 text-xs border ${city.isActive ? 'bg-green-100 text-green-800 border-green-300' : 'bg-gray-100 text-gray-800 border-gray-300'}`}
+                              className={`px-3 py-1 text-xs border ${
+                                city.isActive
+                                  ? 'bg-green-100 text-green-800 border-green-300'
+                                  : 'bg-gray-100 text-gray-800 border-gray-300'
+                              }`}
                             >
                               {city.isActive ? 'Active' : 'Inactive'}
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenEditCityModal(city);
+                              }}
+                              className="px-3 py-1 text-xs border bg-gray-100 text-black border-black hover:bg-gray-200"
+                            >
+                              Edit
                             </button>
                             <button
                               onClick={(e) => {
@@ -344,7 +456,6 @@ const CityManagement = () => {
                           </div>
                         </div>
 
-                        {/* City Details */}
                         <div className="space-y-3">
                           <div className="flex justify-between items-center py-2 border-b border-black">
                             <span className="text-sm text-black">
@@ -354,14 +465,14 @@ const CityManagement = () => {
                               {city.totalLocalAreas || 0}
                             </span>
                           </div>
-                          {/* <div className="flex justify-between items-center py-2 border-b border-black">
+                          <div className="flex justify-between items-center py-2 border-b border-black">
                             <span className="text-sm text-black">
-                              Pin Code:
+                              Professionals Count:
                             </span>
                             <span className="text-sm font-medium text-gray-900">
-                              {city.pinCode}
+                              {city.proCount || 0}
                             </span>
-                          </div> */}
+                          </div>
                           <div className="py-2">
                             <span className="text-sm text-black block mb-1">
                               Areas:
@@ -398,7 +509,7 @@ const CityManagement = () => {
                     </div>
                   )}
 
-                  {/* No Results */}
+                  {/* No Results Empty State */}
                   {filteredCities.length === 0 && searchTerm && !loading && (
                     <div className="text-center py-8 text-gray-500">
                       No cities found matching "{searchTerm}"
@@ -415,7 +526,6 @@ const CityManagement = () => {
       {showAddCityModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md border border-black">
-            {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-black">
               <h2 className="text-xl font-semibold text-black">Add New City</h2>
               <button
@@ -427,9 +537,7 @@ const CityManagement = () => {
               </button>
             </div>
 
-            {/* Modal Form */}
             <form onSubmit={handleSubmit} className="p-6">
-              {/* City Name */}
               <div className="mb-4">
                 <label className="block text-sm font-medium text-black mb-1">
                   City Name *
@@ -439,7 +547,9 @@ const CityManagement = () => {
                   name="cityName"
                   value={formData.cityName}
                   onChange={handleInputChange}
-                  className={`w-full px-3 py-2 border text-sm ${errors.cityName ? 'border-red-500' : 'border-black'} focus:outline-none focus:ring-2 focus:ring-purple-500`}
+                  className={`w-full px-3 py-2 border text-sm ${
+                    errors.cityName ? 'border-red-500' : 'border-black'
+                  } focus:outline-none focus:ring-2 focus:ring-purple-500`}
                   placeholder="Enter city name"
                   disabled={isSubmitting}
                 />
@@ -448,7 +558,6 @@ const CityManagement = () => {
                 )}
               </div>
 
-              {/* Pin Code */}
               <div className="mb-4">
                 <label className="block text-sm font-medium text-black mb-1">
                   Pin Code *
@@ -458,7 +567,9 @@ const CityManagement = () => {
                   name="pinCode"
                   value={formData.pinCode}
                   onChange={handleInputChange}
-                  className={`w-full px-3 py-2 border text-sm ${errors.pinCode ? 'border-red-500' : 'border-black'} focus:outline-none focus:ring-2 focus:ring-purple-500`}
+                  className={`w-full px-3 py-2 border text-sm ${
+                    errors.pinCode ? 'border-red-500' : 'border-black'
+                  } focus:outline-none focus:ring-2 focus:ring-purple-500`}
                   placeholder="Enter 6-digit pin code"
                   maxLength="6"
                   disabled={isSubmitting}
@@ -468,7 +579,42 @@ const CityManagement = () => {
                 )}
               </div>
 
-              {/* Active Status */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-2">
+                  City Image
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCityImageChange}
+                  disabled={isSubmitting}
+                  className="w-full border border-black p-2 text-sm"
+                />
+                {cityImagePreview && (
+                  <img
+                    src={cityImagePreview}
+                    alt="Preview"
+                    className="mt-3 h-28 w-full object-cover rounded border border-black"
+                  />
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-1">
+                  Professionals Count
+                </label>
+                <input
+                  type="number"
+                  name="proCount"
+                  min="0"
+                  value={formData.proCount}
+                  onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  className="w-full px-3 py-2 border border-black text-sm"
+                  placeholder="0"
+                />
+              </div>
+
               <div className="mb-6">
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -483,14 +629,12 @@ const CityManagement = () => {
                 </label>
               </div>
 
-              {/* Submit Error */}
               {errors.submit && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded">
                   {errors.submit}
                 </div>
               )}
 
-              {/* Modal Footer */}
               <div className="flex justify-end space-x-3 pt-4 border-t border-black">
                 <button
                   type="button"
@@ -512,6 +656,146 @@ const CityManagement = () => {
                     </>
                   ) : (
                     'Add City'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit City Modal */}
+      {showEditCityModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md border border-black">
+            <div className="flex items-center justify-between p-6 border-b border-black">
+              <h2 className="text-xl font-bold text-black">Edit City</h2>
+              <button
+                onClick={handleCloseEditCityModal}
+                className="text-gray-500 hover:text-gray-700 transition-colors"
+                disabled={isSubmitting}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateCity} className="p-6">
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-1">
+                  City Name *
+                </label>
+                <input
+                  type="text"
+                  name="cityName"
+                  value={formData.cityName}
+                  onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  className={`w-full px-3 py-2 border text-sm ${
+                    errors.cityName ? 'border-red-500' : 'border-black'
+                  } focus:outline-none focus:ring-2 focus:ring-purple-500`}
+                />
+                {errors.cityName && (
+                  <p className="mt-1 text-sm text-red-600">{errors.cityName}</p>
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-1">
+                  Pin Code *
+                </label>
+                <input
+                  type="text"
+                  name="pinCode"
+                  value={formData.pinCode}
+                  onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  maxLength="6"
+                  className={`w-full px-3 py-2 border text-sm ${
+                    errors.pinCode ? 'border-red-500' : 'border-black'
+                  } focus:outline-none focus:ring-2 focus:ring-purple-500`}
+                />
+                {errors.pinCode && (
+                  <p className="mt-1 text-sm text-red-600">{errors.pinCode}</p>
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-2">
+                  Update City Image
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCityImageChange}
+                  disabled={isSubmitting}
+                  className="w-full border border-black p-2 text-sm"
+                />
+                {cityImagePreview && (
+                  <img
+                    src={cityImagePreview}
+                    alt="Preview"
+                    className="mt-3 h-28 w-full object-cover rounded border border-black"
+                  />
+                )}
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-black mb-1">
+                  Professionals Count
+                </label>
+                <input
+                  type="number"
+                  name="proCount"
+                  min="0"
+                  value={formData.proCount}
+                  onChange={handleInputChange}
+                  disabled={isSubmitting}
+                  className="w-full px-3 py-2 border border-black text-sm"
+                  placeholder="0"
+                />
+              </div>
+
+              <div className="mb-6">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="isActive"
+                    checked={formData.isActive}
+                    onChange={handleInputChange}
+                    disabled={isSubmitting}
+                    className="w-4 h-4 text-purple-600 border-black rounded focus:ring-purple-500"
+                  />
+                  <span className="text-sm text-black">Active City</span>
+                </label>
+              </div>
+
+              {errors.submit && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded">
+                  {errors.submit}
+                </div>
+              )}
+
+              <div className="flex justify-end space-x-3 pt-4 border-t border-black">
+                <button
+                  type="button"
+                  onClick={handleCloseEditCityModal}
+                  disabled={isSubmitting}
+                  className="px-4 py-2 border border-black text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-2 bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Updating...
+                    </>
+                  ) : (
+                    'Update'
                   )}
                 </button>
               </div>

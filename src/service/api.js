@@ -13,7 +13,7 @@ API.interceptors.request.use((config) => {
 
 // Admin API instance with admin token
 const AdminAPI = axios.create({
-  // baseURL: 'http://localhost:5000/api/admin',
+  // baseURL: 'http://localhost:8080/api/admin',
   baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/admin` : "https://phozt.com/api/admin",
 });
 
@@ -27,7 +27,7 @@ AdminAPI.interceptors.request.use((config) => {
 
 // Navigation API instance for navigation endpoints (without /admin prefix)
 const NavigationAPI = axios.create({
-  // baseURL: 'http://localhost:5000/api',
+  // baseURL: 'http://localhost:8080/api',
   baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api",
 });
 
@@ -42,7 +42,7 @@ NavigationAPI.interceptors.request.use((config) => {
 
 // City API instance (without /admin prefix but needs admin token)
 const CityAPI = axios.create({
-  // baseURL: 'http://localhost:5000/api',
+  // baseURL: 'http://localhost:8080/api',
   baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api/",
 });
 
@@ -55,7 +55,7 @@ CityAPI.interceptors.request.use((config) => {
 
 // Pages API instance for pages endpoints
 const PagesAPI = axios.create({
-  // baseURL: 'http://localhost:5000/api',
+  // baseURL: 'http://localhost:8000/api',
   baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api",
 });
 
@@ -73,8 +73,17 @@ PagesAPI.interceptors.request.use((config) => {
 // **City CRUD Operations**
 
 // Create new city
-export const apiCreateCity = (cityData) =>
-  CityAPI.post('/cities/create-city', cityData);
+export const apiCreateCity = (formData) => {
+  return CityAPI.post(
+    "/cities/create-city",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+};
 
 // Get all cities
 export const apiGetAllCities = (params = {}) => {
@@ -93,7 +102,15 @@ export const apiGetCityById = (cityId) => CityAPI.get(`/cities/city/${cityId}`);
 
 // Update city
 export const apiUpdateCity = (cityId, cityData) =>
-  CityAPI.put(`/cities/update-city/${cityId}`, cityData);
+  CityAPI.put(
+    `/cities/update-city/${cityId}`,
+    cityData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
 
 // Delete city
 export const apiDeleteCity = (cityId) =>
@@ -617,6 +634,7 @@ export const apiGetHomePageBySlug = (slug) => API.get(`/pages/slug/${slug}`);
 
 // Update homepage
 export const apiUpdateHomePage = (homePageId, formData) =>
+  
   PagesAPI.put(`/pages/${homePageId}`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
@@ -1013,6 +1031,19 @@ export const apiGetLeadStats = () => {
 export const apiGetServiceStats = () =>
   NavigationAPI.get('/navigation/service-stats');
 
-export const apiGetCityStats = () => CityAPI.get('/cities/city-stats');
+// =====================
+// COURSE & MENTOR ENDPOINTS (admin-token, no /admin prefix)
+// =====================
+
+export const apiGetCourses = () => NavigationAPI.get('/course');
+export const apiCreateCourse = (data) => NavigationAPI.post('/course', data);
+export const apiUpdateCourse = (id, data) => NavigationAPI.put(`/course/${id}`, data);
+export const apiDeleteCourse = (id) => NavigationAPI.delete(`/course/${id}`);
+
+export const apiGetMentors = () => NavigationAPI.get('/mentor');
+export const apiCreateMentor = (data) => NavigationAPI.post('/mentor', data);
+export const apiUpdateMentor = (id, data) => NavigationAPI.put(`/mentor/${id}`, data);
+export const apiDeleteMentor = (id) => NavigationAPI.delete(`/mentor/${id}`);
+// same 4 for mentors
 
 export default API;

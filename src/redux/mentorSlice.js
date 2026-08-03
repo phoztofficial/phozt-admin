@@ -1,4 +1,3 @@
-// [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/redux/mentorSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import {
   apiGetMentors,
@@ -7,33 +6,54 @@ import {
   apiDeleteMentor,
 } from "../service/api";
 
-// Get all mentors
+// Fetch mentors
 export const fetchMentors = createAsyncThunk(
   "mentors/fetchAll",
-  async () => {
-    const res = await apiGetMentors();
-    return res.data.data;
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await apiGetMentors();
+      return res.data.data || [];
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
   }
 );
 
-// Create / Update mentor
+// Save mentor
 export const saveMentor = createAsyncThunk(
   "mentors/save",
-  async ({ id, payload }) => {
-    const res = id
-      ? await apiUpdateMentor(id, payload)
-      : await apiCreateMentor(payload);
+  async ({ id, payload }, { dispatch, rejectWithValue }) => {
+    try {
+      if (id) {
+        await apiUpdateMentor(id, payload);
+      } else {
+        await apiCreateMentor(payload);
+      }
 
-    return res.data.data;
+      // Always reload latest mentors
+      dispatch(fetchMentors());
+
+      return true;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
   }
 );
 
 // Delete mentor
 export const removeMentor = createAsyncThunk(
   "mentors/remove",
-  async (id) => {
-    await apiDeleteMentor(id);
-    return id;
+  async (id, { dispatch, rejectWithValue }) => {
+    try {
+      await apiDeleteMentor(id);
+
+      // Reload after delete
+      dispatch(fetchMentors());
+
+      return id;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
   }
 );
 
@@ -59,40 +79,33 @@ const mentorSlice = createSlice({
 
       .addCase(fetchMentors.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error.message;
-        console.error("fetchMentors failed:", action.error);
+        state.error = action.payload || action.error.message;
       })
 
       .addCase(saveMentor.pending, (state) => {
-        state.error = null;
+        state.status = "loading";
       })
 
-      .addCase(saveMentor.fulfilled, (state, action) => {
-        const index = state.list.findIndex(
-          (m) => m._id === action.payload._id
-        );
-
-        if (index !== -1) {
-          state.list[index] = action.payload;
-        } else {
-          state.list.push(action.payload);
-        }
+      .addCase(saveMentor.fulfilled, (state) => {
+        state.status = "succeeded";
       })
 
       .addCase(saveMentor.rejected, (state, action) => {
-        state.error = action.error.message;
-        console.error("saveMentor failed:", action.error);
+        state.status = "failed";
+        state.error = action.payload || action.error.message;
       })
 
-      .addCase(removeMentor.fulfilled, (state, action) => {
-        state.list = state.list.filter(
-          (m) => m._id !== action.payload
-        );
+      .addCase(removeMentor.pending, (state) => {
+        state.status = "loading";
+      })
+
+      .addCase(removeMentor.fulfilled, (state) => {
+        state.status = "succeeded";
       })
 
       .addCase(removeMentor.rejected, (state, action) => {
-        state.error = action.error.message;
-        console.error("removeMentor failed:", action.error);
+        state.status = "failed";
+        state.error = action.payload || action.error.message;
       });
   },
 });

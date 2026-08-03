@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+// [ADMIN] src/components/Page HomePage/ServiceContent.jsx
+
+import React, { useState, useEffect } from "react";
+import RichTextEditor from "../RichTextEditor"; // fixed: was "../common/RichTextEditor" (doesn't exist)
 
 const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
     const [mainHeading, setMainHeading] = useState(contentData.mainHeading || '');
@@ -33,14 +36,6 @@ const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
         setMainTitle(e.target.value);
     };
 
-    const handleMainDescriptionChange = (e) => {
-        setMainDescription(e.target.value);
-    };
-
-    const handleSubDescriptionChange = (e) => {
-        setSubDescription(e.target.value);
-    };
-
     const addSection = () => {
         setSections([
             ...sections,
@@ -65,43 +60,6 @@ const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
         if (sections.length > 0) {
             setSections(sections.filter((section) => section._id !== id));
         }
-    };
-
-    const addPointToSection = (sectionId) => {
-        setSections(
-            sections.map((section) =>
-                section._id === sectionId
-                    ? { ...section, points: [...(section.points || []), ''] }
-                    : section
-            )
-        );
-    };
-
-    const updateSectionPoint = (sectionId, pointIndex, value) => {
-        setSections(
-            sections.map((section) => {
-                if (section._id === sectionId) {
-                    const newPoints = [...(section.points || [])];
-                    newPoints[pointIndex] = value;
-                    return { ...section, points: newPoints };
-                }
-                return section;
-            })
-        );
-    };
-
-    const removeSectionPoint = (sectionId, pointIndex) => {
-        setSections(
-            sections.map((section) => {
-                if (section._id === sectionId) {
-                    const newPoints = (section.points || []).filter(
-                        (_, index) => index !== pointIndex
-                    );
-                    return { ...section, points: newPoints };
-                }
-                return section;
-            })
-        );
     };
 
     return (
@@ -147,16 +105,13 @@ const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
                 <label className="block text-sm font-medium text-black mb-2">
                     Main Description
                 </label>
-                <textarea
+                <RichTextEditor
                     value={mainDescription}
-                    onChange={handleMainDescriptionChange}
-                    placeholder="Enter main description"
-                    rows={6}
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none disabled:opacity-50"
+                    onChange={setMainDescription}
                     disabled={disabled}
                 />
                 <div className="text-right text-xs text-gray-500 mt-1">
-                    {mainDescription.length}/1000
+                    {mainDescription.replace(/<[^>]*>/g, '').length}/1000
                 </div>
             </div>
 
@@ -221,14 +176,11 @@ const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
                                 <label className="block text-xs font-medium text-gray-600 mb-1">
                                     Section Paragraph
                                 </label>
-                                <textarea
+                                <RichTextEditor
                                     value={section.paragraph}
-                                    onChange={(e) =>
-                                        updateSection(section._id, 'paragraph', e.target.value)
+                                    onChange={(value) =>
+                                        updateSection(section._id, "paragraph", value)
                                     }
-                                    placeholder="Enter section paragraph"
-                                    rows={4}
-                                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none disabled:opacity-50"
                                     disabled={disabled}
                                 />
                             </div>

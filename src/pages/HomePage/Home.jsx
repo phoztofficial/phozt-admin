@@ -13,6 +13,7 @@ import Navbar from '../../components/HomePage/Navbar';
 import FinestDecorators from '../../components/HomePage/FinestDecorators';
 import FinestCaterers from '../../components/HomePage/FinestCaterers';
 import FinestMakeupArtist from '../../components/HomePage/FinestMakeup-Artist';
+
 const Home = () => {
   return (
     <>

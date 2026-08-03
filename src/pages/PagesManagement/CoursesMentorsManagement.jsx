@@ -19,6 +19,10 @@ import {
   X,
   Star,
 } from "lucide-react";
+import {
+  apiUploadMentorAvatar,
+} from "../../service/api";
+
 
 const emptyCourse = {
   title: "",
@@ -80,7 +84,26 @@ export default function CoursesMentorsManagement() {
   };
 
   const closeModal = () => setModal(null);
+const handleAvatarUpload = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
 
+  try {
+    const res = await apiUploadMentorAvatar(file);
+
+    console.log("UPLOAD RESPONSE", res);
+
+    setModal((prev) => ({
+      ...prev,
+      data: {
+        ...prev.data,
+        avatarUrl: res.data.url,
+      },
+    }));
+  } catch (err) {
+    console.error(err);
+  }
+};
   const handleSave = () => {
     if (modal.type === "course") {
       const payload = {
@@ -742,20 +765,24 @@ export default function CoursesMentorsManagement() {
                 />
 
 
-                <input
-                  placeholder="Avatar URL"
-                  value={modal.data.avatarUrl}
-                  onChange={(e) =>
-                    setModal({
-                      ...modal,
-                      data: {
-                        ...modal.data,
-                        avatarUrl: e.target.value,
-                      },
-                    })
-                  }
-                  className="w-full border p-2"
-                />
+             <div className="space-y-2">
+  <label className="block text-sm font-medium">Avatar</label>
+
+  <input
+    type="file"
+    accept="image/*"
+    onChange={handleAvatarUpload}
+    className="w-full border p-2"
+  />
+
+  {modal.data.avatarUrl && (
+    <img
+      src={modal.data.avatarUrl}
+      alt="Avatar Preview"
+      className="h-20 w-20 rounded-full object-cover border"
+    />
+  )}
+</div>
 
 
                 <input

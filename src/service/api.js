@@ -1041,6 +1041,21 @@ export const apiUpdateCourse = (id, data) => NavigationAPI.put(`/course/${id}`, 
 export const apiDeleteCourse = (id) => NavigationAPI.delete(`/course/${id}`);
 
 export const apiGetMentors = () => NavigationAPI.get('/mentor');
+export const apiUploadMentorAvatar = (file) => {
+  const formData = new FormData();
+
+  formData.append("avatar", file);
+
+  return NavigationAPI.post(
+    "/mentor/upload-avatar",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+};
 export const apiCreateMentor = (data) => NavigationAPI.post('/mentor', data);
 export const apiUpdateMentor = (id, data) => NavigationAPI.put(`/mentor/${id}`, data);
 export const apiDeleteMentor = (id) => NavigationAPI.delete(`/mentor/${id}`);

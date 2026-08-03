@@ -9,6 +9,8 @@ import {
   Plus,
   Upload,
   Check,
+   Network,
+  Layers3,
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -162,13 +164,13 @@ const PagesManagementDashboard = () => {
       icon: service,
       path: '/service-page' // Custom path
     },
-    {
-      id: 3,
-      name: 'City Page',
-      description: 'Add/Edit the Area in city',
-      icon: city,
-      path: '/city-management' // Redirect to city management
-    },
+{
+  id: 3,
+  name: "Sub Service Page",
+  description: "Add/Edit the Services",
+  icon: Layers3,
+  path: "/sub-service-page",
+},
     {
       id: 4,
       name: 'Empty pages',
@@ -740,13 +742,17 @@ const PagesManagementDashboard = () => {
                         page.action === 'none' ? 'cursor-default opacity-70' : 'cursor-pointer'
                       }`}
                     >
-                      <div className="w-12 h-12 mb-3 flex items-center justify-center">
-                        <img
-                          src={page.icon}
-                          alt={page.name}
-                          className="w-10 h-10 object-contain"
-                        />
-                      </div>
+                    <div className="w-12 h-12 mb-3 flex items-center justify-center">
+  {typeof page.icon === "string" ? (
+    <img
+      src={page.icon}
+      alt={page.name}
+      className="w-10 h-10 object-contain"
+    />
+  ) : (
+    <page.icon size={40} className="text-[#07040e]" strokeWidth={2} />
+  )}
+</div>
                       <h3 className="font-semibold text-black mb-1 text-[20px]">
                         {page.name}
                       </h3>

@@ -261,6 +261,7 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       return;
     }
 
+
     try {
       // Create a preview URL for display
       const previewUrl = URL.createObjectURL(file);

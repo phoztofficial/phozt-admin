@@ -1,11 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+
 import Sidebar from '../../components/Sidebar';
 import edit from '../../assets/Icons/edit1.png';
 import deletee from '../../assets/Icons/delete1.png';
 import AddNewServicePage from '../../pages/PagesManagement/AddNewServicePage';
+
 import {
   fetchAllServicePages,
   deleteServicePage,
@@ -17,819 +19,1108 @@ import {
   fetchServicePageById,
   clearCurrentServicePage,
 } from '../../redux/servicePageSlice';
+
 import { fetchCities } from '../../redux/citiesSlice';
 
+
 const ServicePages = () => {
+
   const dispatch = useDispatch();
 
-  // Access the Redux state
-  const servicePageState = useSelector((state) => {
-    if (state.servicepages) {
-      return state.servicepages;
-    }
-    return (
-      state.servicePages || {
-        servicePages: [],
-        loading: false,
-        error: null,
-        success: false,
-        message: '',
-        pagination: {
-          currentPage: 1,
-          totalPages: 0,
-          totalItems: 0,
-          itemsPerPage: 10,
-          hasNextPage: false,
-          hasPreviousPage: false,
-        },
-        filters: {
-          status: '',
-          serviceCategory: '',
-          location: '',
-          search: '',
-        },
-      }
-    );
-  });
 
-  const citiesState = useSelector((state) => state.cities || {});
-  const { cities = [], loading: citiesLoading = false } = citiesState;
+  const servicePageState = useSelector(
+    (state)=>state.servicepages || state.servicePages || {}
+  );
 
-  // Destructure with safe defaults
+
   const {
-    servicePages = [],
-    loading = false,
-    error = null,
-    success = false,
-    message = '',
-    pagination = {
-      currentPage: 1,
-      totalPages: 0,
-      totalItems: 0,
-      itemsPerPage: 10,
-      hasNextPage: false,
-      hasPreviousPage: false,
+    servicePages=[],
+    loading=false,
+    error=null,
+    success=false,
+    message='',
+    pagination={
+      currentPage:1,
+      totalPages:0,
+      totalItems:0,
+      itemsPerPage:10,
+      hasNextPage:false,
+      hasPreviousPage:false
     },
-    filters = {
-      status: '',
-      serviceCategory: '',
-      location: '',
-      search: '',
-    },
-    currentServicePage = null,
-    loadingSingle = false,
+    filters={
+      status:'',
+      serviceCategory:'',
+      location:'',
+      search:''
+    }
+
   } = servicePageState;
 
-  // Use local state for search query only - NOT for page
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingServicePageId, setEditingServicePageId] = useState(null);
-  const [hasFetched, setHasFetched] = useState(false);
-  const [localError, setLocalError] = useState(null);
-  const [searchDebounce, setSearchDebounce] = useState('');
 
-  // Fetch service pages with current filters
+
+  const citiesState = useSelector(
+    state=>state.cities || {}
+  );
+
+
+  const {
+    cities=[],
+    loading:citiesLoading=false
+  } = citiesState;
+
+
+
+  const [searchQuery,setSearchQuery]=useState('');
+  const [searchDebounce,setSearchDebounce]=useState('');
+
+  const [hasFetched,setHasFetched]=useState(false);
+
+  const [isModalOpen,setIsModalOpen]=useState(false);
+
+  const [editingServicePageId,setEditingServicePageId]=useState(null);
+
+
+  // prevent duplicate API calls
+  const fetchingRef = useRef(false);
+
+
+
   const fetchServicePages = useCallback(
-    (page = 1) => {
-      console.log('Fetching service pages with page:', page);
+    async(page=1)=>{
 
-      const params = {
-        page: page,
-        limit: 10,
-        ...filters,
-        search: searchDebounce || undefined,
+      if(fetchingRef.current) return;
+
+
+      fetchingRef.current=true;
+
+
+      const params={
+        page,
+        limit:10
       };
 
-      // Clean up params - remove empty values
-      Object.keys(params).forEach((key) => {
-        if (params[key] === '' || params[key] === undefined) {
-          delete params[key];
-        }
-      });
 
-      console.log('Fetching service pages with params:', params);
-      dispatch(fetchAllServicePages(params));
+      if(filters.status)
+        params.status=filters.status;
+
+      if(filters.serviceCategory)
+        params.serviceCategory=filters.serviceCategory;
+
+      if(filters.location)
+        params.location=filters.location;
+
+      if(searchDebounce)
+        params.search=searchDebounce;
+
+
+
+      console.log(
+        "Fetching service pages:",
+        params
+      );
+
+
+      try{
+
+        await dispatch(
+          fetchAllServicePages(params)
+        );
+
+
+      }
+      finally{
+
+        fetchingRef.current=false;
+
+      }
+
+
     },
-    [dispatch, filters, searchDebounce],
+
+    [
+      dispatch,
+      filters.status,
+      filters.serviceCategory,
+      filters.location,
+      searchDebounce
+    ]
+
   );
 
-  // Fetch cities and service pages on component mount
-  useEffect(() => {
-    console.log('Component mounted, fetching data...');
 
-    const fetchData = async () => {
-      try {
-        // Fetch cities first if not already loaded
-        if (cities.length === 0 && !citiesLoading) {
-          await dispatch(fetchCities());
-        }
 
-        // Then fetch service pages
-        fetchServicePages(1);
-        setHasFetched(true);
-        setLocalError(null);
-      } catch (err) {
-        console.error('Error in fetchData:', err);
-        setLocalError('Failed to fetch data');
-        toast.error('Failed to load service pages');
+
+  // initial load ONLY
+
+  useEffect(()=>{
+
+
+    const loadData=async()=>{
+
+
+      if(cities.length===0){
+
+        dispatch(fetchCities());
+
       }
+
+
+      await fetchServicePages(1);
+
+
+      setHasFetched(true);
+
+
     };
 
-    fetchData();
-  }, [dispatch]); // Only run once on mount
 
-  // Handle search with debounce
-  useEffect(() => {
-    if (!hasFetched) return;
+    loadData();
 
-    const timer = setTimeout(() => {
-      console.log('Search query changed, resetting to page 1');
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  },[]);
+
+
+
+
+
+  // search debounce
+
+  useEffect(()=>{
+
+
+    if(!hasFetched)
+      return;
+
+
+    const timer=setTimeout(()=>{
+
+
       setSearchDebounce(searchQuery);
-    }, 500);
 
-    return () => clearTimeout(timer);
-  }, [searchQuery, hasFetched]);
 
-  // Handle filter changes - ALWAYS reset to page 1
-  useEffect(() => {
-    if (!hasFetched) return;
+    },500);
 
-    console.log('Filters changed, fetching page 1');
-    fetchServicePages(1);
-  }, [
-    filters.status,
-    filters.serviceCategory,
-    filters.location,
-    fetchServicePages,
-    hasFetched,
+
+
+    return ()=>clearTimeout(timer);
+
+
+  },[
+    searchQuery,
+    hasFetched
   ]);
 
-  // Handle search debounce changes
-  useEffect(() => {
-    if (!hasFetched || searchDebounce === undefined) return;
 
-    console.log('Search debounce changed, fetching page 1');
+
+
+
+
+  // fetch after search change
+
+  useEffect(()=>{
+
+
+    if(!hasFetched)
+      return;
+
+
     fetchServicePages(1);
-  }, [searchDebounce, fetchServicePages, hasFetched]);
 
-  // Handle success and error messages
-  useEffect(() => {
-    if (error) {
-      console.error('Redux Error:', error);
-      toast.error(typeof error === 'string' ? error : 'An error occurred');
+
+  },[
+    searchDebounce
+
+  ]);
+
+
+
+
+
+
+  // filters change
+
+  const previousFilters = useRef(filters);
+
+
+
+  useEffect(()=>{
+
+
+    if(!hasFetched)
+      return;
+
+
+
+    const changed =
+      previousFilters.current.status !== filters.status ||
+      previousFilters.current.serviceCategory !== filters.serviceCategory ||
+      previousFilters.current.location !== filters.location;
+
+
+
+    if(changed){
+
+
+      previousFilters.current=filters;
+
+
+      fetchServicePages(1);
+
+
+    }
+
+
+  },[
+    filters,
+    hasFetched,
+    fetchServicePages
+  ]);
+
+
+
+
+
+  useEffect(()=>{
+
+
+    if(error){
+
+      toast.error(
+        typeof error==="string"
+        ?error
+        :"Something went wrong"
+      );
+
+
       dispatch(clearServicePagesError());
+
     }
 
-    if (success && message) {
-      console.log('Redux Success:', message);
+
+
+    if(success && message){
+
       toast.success(message);
+
       dispatch(clearServicePagesSuccess());
-    }
-  }, [error, success, message, dispatch]);
 
-  const handleSearch = (e) => {
+    }
+
+
+  },[
+    error,
+    success,
+    message,
+    dispatch
+  ]);
+
+
+
+  const handleSearch=(e)=>{
+
     setSearchQuery(e.target.value);
+
   };
 
-  const handleEdit = async (servicePage) => {
-    try {
-      console.log('Editing service page:', servicePage._id);
-      await dispatch(fetchServicePageById(servicePage._id));
-      setEditingServicePageId(servicePage._id);
-      setIsModalOpen(true);
-    } catch (err) {
-      console.error('Error fetching service page for edit:', err);
-      toast.error('Failed to load service page for editing');
-    }
-  };
 
-  const handleDelete = async (servicePageId) => {
-    if (
-      window.confirm(
-        'Are you sure you want to delete this service page? This action cannot be undone.',
-      )
-    ) {
-      console.log('Deleting service page:', servicePageId);
-      try {
-        await dispatch(deleteServicePage(servicePageId)).unwrap();
-        const pageToLoad =
-          servicePages.length === 1 && pagination.currentPage > 1
-            ? pagination.currentPage - 1
-            : pagination.currentPage;
-        fetchServicePages(pageToLoad);
-      } catch (err) {
-        console.error('Error deleting service page:', err);
-      }
-    }
-  };
 
-  const handleStatusChange = (servicePageId, currentStatus) => {
-    const newStatus = currentStatus === 'Published' ? 'Draft' : 'Published';
-    console.log('Changing status:', {
-      servicePageId,
-      currentStatus,
-      newStatus,
-    });
-    dispatch(updateServicePageStatus({ servicePageId, status: newStatus }))
-      .then(() => {
-        // Refresh the list after status change
-        fetchServicePages(pagination.currentPage);
+  const handleFilterChange=(type,value)=>{
+
+    dispatch(
+      setFilters({
+        [type]:value
       })
-      .catch((err) => {
-        console.error('Error updating status:', err);
-      });
-  };
-
-  const handlePageChange = (page) => {
-    console.log(
-      'Page change requested:',
-      page,
-      'Current page:',
-      pagination.currentPage,
     );
-    fetchServicePages(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
   };
 
-  const handleFilterChange = (filterType, value) => {
-    console.log('Filter change:', { filterType, value });
-    dispatch(setFilters({ [filterType]: value }));
-  };
 
-  const clearAllFilters = () => {
-    console.log('Clearing all filters');
+
+  const clearAllFilters=()=>{
+
     dispatch(clearFilters());
+
     setSearchQuery('');
+
     setSearchDebounce('');
+
   };
 
-  const handleModalClose = () => {
-    console.log('Closing modal');
+
+
+  const handleEdit=async(page)=>{
+
+
+    await dispatch(
+      fetchServicePageById(page._id)
+    );
+
+
+    setEditingServicePageId(page._id);
+
+    setIsModalOpen(true);
+
+
+  };
+
+
+
+  const handleDelete=async(id)=>{
+
+
+    if(
+      window.confirm(
+        "Are you sure you want to delete this service page?"
+      )
+    ){
+
+      await dispatch(
+        deleteServicePage(id)
+      );
+
+
+      fetchServicePages(
+        pagination.currentPage
+      );
+
+    }
+
+
+  };
+
+
+
+  const handleStatusChange=(id,status)=>{
+
+
+    const newStatus =
+      status==="Published"
+      ?"Draft"
+      :"Published";
+
+
+
+    dispatch(
+      updateServicePageStatus({
+        servicePageId:id,
+        status:newStatus
+      })
+    )
+    .then(()=>{
+
+      fetchServicePages(
+        pagination.currentPage
+      );
+
+    });
+
+
+  };
+    const handlePageChange = (page)=>{
+
+    fetchServicePages(page);
+
+    window.scrollTo({
+      top:0,
+      behavior:'smooth'
+    });
+
+  };
+
+
+
+  const handleModalClose=()=>{
+
     setIsModalOpen(false);
+
     setEditingServicePageId(null);
+
     dispatch(clearCurrentServicePage());
 
-    // Refresh the list
     fetchServicePages(1);
+
   };
 
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      });
-    } catch (err) {
-      console.error('Error formatting date:', dateString, err);
-      return 'Invalid date';
-    }
+
+
+  const formatDate=(date)=>{
+
+    if(!date)
+      return "N/A";
+
+
+    return new Date(date)
+      .toLocaleDateString(
+        "en-US",
+        {
+          year:"numeric",
+          month:"short",
+          day:"numeric"
+        }
+      );
+
   };
 
-  // Helper function to get city name from ObjectId
-  const getCityName = (page) => {
-    try {
-      // Get the location ObjectId from basicInfo
-      const locationId = page?.basicInfo?.location;
 
-      if (!locationId) {
-        return 'N/A';
-      }
 
-      // Find the city in the cities array
-      const city = cities.find((city) => city._id === locationId);
 
-      if (city) {
-        return city.cityName || city.name || 'N/A';
-      }
+  const getCityName=(page)=>{
 
-      return 'N/A';
-    } catch (err) {
-      console.error('Error getting city name:', err);
-      return 'N/A';
-    }
+
+    const locationId =
+      page?.basicInfo?.location;
+
+
+
+    const city =
+      cities.find(
+        c=>c._id===locationId
+      );
+
+
+    return city
+      ? city.cityName || city.name
+      : "N/A";
+
   };
 
-  // Helper function to format city name for display
-  const formatCityName = (city) => {
-    if (!city || city === 'N/A') return 'N/A';
-    try {
-      // Capitalize first letter of each word
-      return city
-        .split(' ')
-        .map(
-          (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
-        )
-        .join(' ');
-    } catch (err) {
-      console.error('Error formatting city name:', city, err);
-      return city;
-    }
-  };
 
-  // If still loading and no data fetched, show loading state
-  if ((loading || citiesLoading) && !hasFetched && servicePages.length === 0) {
-    return (
-      <div className="flex min-h-screen bg-gray-50">
-        <Sidebar />
-        <div className="flex flex-col ml-64 flex-1">
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-600"></div>
-              <p className="mt-4 text-gray-600">Loading service pages...</p>
-              <p className="text-sm text-gray-500">
-                Please wait while we fetch your data
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
-  // If there's an error in initial load
-  if (localError && servicePages.length === 0) {
-    return (
-      <div className="flex min-h-screen bg-gray-50">
-        <Sidebar />
-        <div className="ml-64 flex-1 p-6">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-4xl mx-auto">
-            <h2 className="text-lg font-semibold text-red-800 mb-2">
-              Failed to Load Service Pages
-            </h2>
-            <p className="text-red-700 mb-4">{localError}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 mr-2"
-            >
-              Reload Page
-            </button>
-            <button
-              onClick={() => {
-                setLocalError(null);
-                fetchServicePages(1);
-              }}
-              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700"
-            >
-              Try Again
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <Sidebar />
 
-      <div className="flex flex-col ml-64 flex-1">
-        {/* Header Section */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
-          <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
-                <Search size={18} className="text-gray-400 mr-2" />
-                <input
-                  type="text"
-                  placeholder="Search by title, slug, city, service category, or content..."
-                  value={searchQuery}
-                  onChange={handleSearch}
-                  className="py-2 text-sm w-full outline-none"
-                  disabled={loading}
-                />
-              </div>
+<div className="flex min-h-screen bg-gray-50">
 
-              <div className="flex items-center gap-3 ml-4">
-                <span className="text-gray-900 font-medium">Admin</span>
-                <div className="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center text-white font-semibold">
-                  A
-                </div>
-              </div>
-            </div>
-            <h1 className="text-[32px] font-semibold text-black">
-              Service Pages According to City and Services
-            </h1>
-          </div>
-        </div>
 
-        {/* Main Content */}
-        <div className="p-6">
-          <div className="max-w-7xl mx-auto">
-            {/* Page Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h1 className="text-[28px] font-bold">Service Pages</h1>
-                <p className="text-sm text-gray-600">
-                  {pagination.totalItems || 0} total pages •{' '}
-                  {pagination.totalPages || 0} pages
-                </p>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  {/* Status Filter */}
-                  <select
-                    value={filters.status || ''}
-                    onChange={(e) =>
-                      handleFilterChange('status', e.target.value)
-                    }
-                    className="px-3 py-1.5 border border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    disabled={loading}
-                  >
-                    <option value="">All Status</option>
-                    <option value="Published">Published</option>
-                    <option value="Draft">Draft</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
+<Sidebar />
 
-                  {/* Service Category Filter */}
-                  <select
-                    value={filters.serviceCategory || ''}
-                    onChange={(e) =>
-                      handleFilterChange('serviceCategory', e.target.value)
-                    }
-                    className="px-3 py-1.5 border border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    disabled={loading}
-                  >
-                    <option value="">All Categories</option>
-                    <option value="Plumbing">Plumbing</option>
-                    <option value="Electrical">Electrical</option>
-                    <option value="Cleaning">Cleaning</option>
-                    <option value="Repair">Repair</option>
-                    <option value="Installation">Installation</option>
-                    <option value="Maintenance">Maintenance</option>
-                  </select>
 
-                  {/* Location Filter */}
-                  <select
-                    value={filters.location || ''}
-                    onChange={(e) =>
-                      handleFilterChange('location', e.target.value)
-                    }
-                    className="px-3 py-1.5 border border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-                    disabled={loading}
-                  >
-                    <option value="">All Locations</option>
-                    {Array.isArray(cities) &&
-                      cities
-                        .filter((city) => city.isActive !== false)
-                        .map((city) => (
-                          <option key={city._id} value={city._id}>
-                            {city.cityName || city.name || 'Unnamed City'}
-                          </option>
-                        ))}
-                  </select>
+<div className="flex flex-col ml-64 flex-1">
 
-                  {/* Clear Filters Button */}
-                  {(filters.status ||
-                    filters.serviceCategory ||
-                    filters.location ||
-                    searchQuery) && (
-                    <button
-                      onClick={clearAllFilters}
-                      className="px-3 py-1.5 border border-black text-sm hover:bg-gray-50 disabled:opacity-50"
-                      disabled={loading}
-                    >
-                      Clear Filters
-                    </button>
-                  )}
-                </div>
 
-                {/* Add New Service Page Button */}
-                <button
-                  onClick={() => {
-                    setEditingServicePageId(null);
-                    setIsModalOpen(true);
-                  }}
-                  disabled={loading}
-                  className="px-4 py-2 bg-white border border-black text-sm font-medium hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <span className="text-lg">+</span> Add New Service Page
-                </button>
-              </div>
-            </div>
+{/* HEADER */}
 
-            {/* Loading State */}
-            {loading && (
-              <div className="text-center py-8">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-purple-600"></div>
-                <p className="mt-2 text-gray-600">Loading service pages...</p>
-              </div>
-            )}
+<div className="bg-white border-b px-6 py-4">
 
-            {/* Error State */}
-            {!loading && error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-                <p className="text-red-700">{error}</p>
-                <button
-                  onClick={() => fetchServicePages(1)}
-                  className="mt-2 text-sm text-purple-600 hover:text-purple-800"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
 
-            {/* Data Table */}
-            {!loading && !error && (
-              <div className="bg-white rounded-lg shadow">
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse border border-black">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Title
-                        </th>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Location
-                        </th>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Slug
-                        </th>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Status
-                        </th>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Updated
-                        </th>
-                        <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {!Array.isArray(servicePages) ||
-                      servicePages.length === 0 ? (
-                        <tr>
-                          <td
-                            colSpan="7"
-                            className="px-6 py-8 text-center text-gray-500 border border-black"
-                          >
-                            No service pages found. Create your first service
-                            page!
-                          </td>
-                        </tr>
-                      ) : (
-                        servicePages.map((page) => {
-                          if (!page) return null;
+<div className="flex justify-between items-center">
 
-                          const cityName = getCityName(page);
-                          const formattedCityName = formatCityName(cityName);
 
-                          return (
-                            <tr key={page._id} className="hover:bg-gray-50">
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                <div className="font-medium">
-                                  {page.basicInfo?.pageTitle || 'Untitled'}
-                                </div>
-                                {page.basicInfo?.h1Description && (
-                                  <div className="text-xs text-gray-500 truncate max-w-xs">
-                                    {page.basicInfo.h1Description.substring(
-                                      0,
-                                      80,
-                                    )}
-                                    ...
-                                  </div>
-                                )}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                <div className="font-medium capitalize">
-                                  {formattedCityName}
-                                </div>
-                              </td>
+<div className="flex items-center border rounded px-3 w-[70%]">
 
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                <div className="font-mono text-xs break-all">
-                                  {page.basicInfo?.slugUrl || '/'}
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                                      page.basicInfo?.status === 'Published'
-                                        ? 'bg-green-100 text-green-800'
-                                        : page.basicInfo?.status === 'Draft'
-                                          ? 'bg-yellow-100 text-yellow-800'
-                                          : 'bg-red-100 text-red-800'
-                                    }`}
-                                  >
-                                    {page.basicInfo?.status || 'Draft'}
-                                  </span>
-                                  <button
-                                    onClick={() =>
-                                      handleStatusChange(
-                                        page._id,
-                                        page.basicInfo?.status,
-                                      )
-                                    }
-                                    className="text-xs text-purple-600 hover:text-purple-800 disabled:opacity-50"
-                                    disabled={loading}
-                                  >
-                                    {page.basicInfo?.status === 'Published'
-                                      ? 'Draft'
-                                      : 'Publish'}
-                                  </button>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                {formatDate(page.updatedAt)}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-black border border-black">
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    onClick={() => handleEdit(page)}
-                                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-50"
-                                    title="Edit"
-                                    disabled={loading}
-                                  >
-                                    <img
-                                      src={edit}
-                                      alt="Edit"
-                                      className="w-4 h-4"
-                                    />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDelete(page._id)}
-                                    className="p-1 hover:bg-gray-100 rounded disabled:opacity-50"
-                                    title="Delete"
-                                    disabled={loading}
-                                  >
-                                    <img
-                                      src={deletee}
-                                      alt="Delete"
-                                      className="w-4 h-4"
-                                    />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
+<Search 
+size={18}
+className="text-gray-400 mr-2"
+/>
 
-            {/* Pagination */}
-            {/* Pagination */}
-            {!loading && pagination.totalPages > 1 && (
-              <div className="px-6 py-4 border-black border flex items-center justify-between mt-4">
-                <div className="text-sm text-black">
-                  Showing{' '}
-                  {(pagination.currentPage - 1) * pagination.itemsPerPage + 1}–
-                  {Math.min(
-                    pagination.currentPage * pagination.itemsPerPage,
-                    pagination.totalItems,
-                  )}
-                  of {pagination.totalItems} pages
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handlePageChange(pagination.currentPage - 1)}
-                    disabled={!pagination.hasPreviousPage || loading}
-                    className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-300 disabled:cursor-not-allowed"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 19l-7-7 7-7"
-                      />
-                    </svg>
-                  </button>
 
-                  <div className="flex items-center gap-1">
-                    {/* Always show first page */}
-                    <button
-                      onClick={() => handlePageChange(1)}
-                      disabled={loading}
-                      className={`w-8 h-8 rounded ${
-                        pagination.currentPage === 1
-                          ? 'bg-black text-white'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      } disabled:opacity-50`}
-                    >
-                      1
-                    </button>
+<input
 
-                    {/* Show dots if current page is > 3 */}
-                    {pagination.currentPage > 3 &&
-                      pagination.totalPages > 5 && (
-                        <span className="px-2 text-gray-600">...</span>
-                      )}
+type="text"
 
-                    {/* Show page numbers around current page */}
-                    {(() => {
-                      const pages = [];
-                      let startPage = Math.max(2, pagination.currentPage - 1);
-                      let endPage = Math.min(
-                        pagination.totalPages - 1,
-                        pagination.currentPage + 1,
-                      );
+placeholder="Search service pages..."
 
-                      // Adjust if we're near the start
-                      if (pagination.currentPage <= 3) {
-                        startPage = 2;
-                        endPage = Math.min(4, pagination.totalPages - 1);
-                      }
+value={searchQuery}
 
-                      // Adjust if we're near the end
-                      if (pagination.currentPage >= pagination.totalPages - 2) {
-                        startPage = Math.max(2, pagination.totalPages - 3);
-                        endPage = pagination.totalPages - 1;
-                      }
+onChange={handleSearch}
 
-                      for (let page = startPage; page <= endPage; page++) {
-                        if (page > 1 && page < pagination.totalPages) {
-                          pages.push(
-                            <button
-                              key={page}
-                              onClick={() => handlePageChange(page)}
-                              disabled={loading}
-                              className={`w-8 h-8 rounded ${
-                                pagination.currentPage === page
-                                  ? 'bg-black text-white'
-                                  : 'text-gray-700 hover:bg-gray-100'
-                              } disabled:opacity-50`}
-                            >
-                              {page}
-                            </button>,
-                          );
-                        }
-                      }
+className="w-full py-2 outline-none"
 
-                      return pages;
-                    })()}
+/>
 
-                    {/* Show dots if current page is < totalPages - 2 */}
-                    {pagination.currentPage < pagination.totalPages - 2 &&
-                      pagination.totalPages > 5 && (
-                        <span className="px-2 text-gray-600">...</span>
-                      )}
 
-                    {/* Always show last page if there is more than 1 page */}
-                    {pagination.totalPages > 1 && (
-                      <button
-                        onClick={() => handlePageChange(pagination.totalPages)}
-                        disabled={loading}
-                        className={`w-8 h-8 rounded ${
-                          pagination.currentPage === pagination.totalPages
-                            ? 'bg-black text-white'
-                            : 'text-gray-700 hover:bg-gray-100'
-                        } disabled:opacity-50`}
-                      >
-                        {pagination.totalPages}
-                      </button>
-                    )}
-                  </div>
+</div>
 
-                  <button
-                    onClick={() => handlePageChange(pagination.currentPage + 1)}
-                    disabled={!pagination.hasNextPage || loading}
-                    className="p-2 text-gray-600 hover:text-gray-900 disabled:text-gray-300 disabled:cursor-not-allowed"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M9 5l7 7-7 7"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Modal - */}
-      {isModalOpen && (
-        <AddNewServicePage
-          onClose={handleModalClose}
-          editMode={!!editingServicePageId}
-          servicePageId={editingServicePageId}
-        />
-      )}
-    </div>
+
+<div className="flex items-center gap-3">
+
+<span className="font-medium">
+Admin
+</span>
+
+
+<div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+A
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<h1 className="text-3xl font-semibold mt-4">
+
+Service Pages According to City and Services
+
+</h1>
+
+
+</div>
+
+
+
+
+
+<div className="p-6">
+
+
+
+<div className="flex justify-between mb-6">
+
+
+<div>
+
+<h2 className="text-3xl font-bold">
+
+Service Pages
+
+</h2>
+
+
+<p className="text-gray-600 text-sm">
+
+{pagination.totalItems} total pages
+
+</p>
+
+
+</div>
+
+
+
+
+
+<div className="flex gap-3">
+
+
+<select
+
+value={filters.status || ""}
+
+onChange={
+e=>handleFilterChange(
+"status",
+e.target.value
+)
+}
+
+className="border px-3 py-2"
+
+>
+
+<option value="">
+All Status
+</option>
+
+<option value="Published">
+Published
+</option>
+
+<option value="Draft">
+Draft
+</option>
+
+</select>
+
+
+
+
+
+<select
+
+value={filters.serviceCategory || ""}
+
+onChange={
+e=>handleFilterChange(
+"serviceCategory",
+e.target.value
+)
+}
+
+className="border px-3 py-2"
+
+>
+
+<option value="">
+All Categories
+</option>
+
+<option>
+Plumbing
+</option>
+
+<option>
+Electrical
+</option>
+
+<option>
+Cleaning
+</option>
+
+</select>
+
+
+
+
+
+
+<select
+
+value={filters.location || ""}
+
+onChange={
+e=>handleFilterChange(
+"location",
+e.target.value
+)
+}
+
+className="border px-3 py-2"
+
+>
+
+<option value="">
+All Locations
+</option>
+
+
+{
+cities.map(city=>(
+
+<option
+key={city._id}
+value={city._id}
+>
+
+{city.cityName}
+
+</option>
+
+))
+}
+
+
+</select>
+
+
+
+
+
+<button
+
+onClick={()=>{
+setEditingServicePageId(null);
+setIsModalOpen(true);
+}}
+
+className="border px-4 py-2"
+
+>
+
++ Add New Service Page
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+{
+loading &&
+
+<div className="text-center py-10">
+
+Loading...
+
+</div>
+
+}
+
+
+
+
+
+
+{
+!loading &&
+
+<div className="bg-white shadow rounded">
+
+
+<table className="w-full border-collapse border">
+
+
+<thead className="bg-gray-100">
+
+
+<tr>
+
+
+<th className="border p-3">
+Title
+</th>
+
+
+<th className="border p-3">
+Location
+</th>
+
+
+<th className="border p-3">
+Slug
+</th>
+
+
+<th className="border p-3">
+Status
+</th>
+
+
+<th className="border p-3">
+Updated
+</th>
+
+
+<th className="border p-3">
+Actions
+</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody>
+
+
+{
+servicePages.length===0 ?
+
+<tr>
+
+<td
+colSpan="6"
+className="text-center p-8"
+>
+
+No service pages found
+
+</td>
+
+</tr>
+
+
+:
+
+servicePages.map(page=>(
+
+
+<tr key={page._id}>
+
+
+<td className="border p-4">
+
+
+<div className="font-medium">
+
+{
+page.basicInfo?.pageTitle ||
+"Untitled"
+}
+
+</div>
+
+
+</td>
+
+
+
+
+
+<td className="border p-4">
+
+
+{
+getCityName(page)
+}
+
+
+</td>
+
+
+
+
+
+<td className="border p-4 text-sm">
+
+{
+page.basicInfo?.slugUrl || "/"
+}
+
+</td>
+
+
+
+
+
+
+<td className="border p-4">
+
+
+<span
+className={
+
+page.basicInfo?.status==="Published"
+
+?
+
+"bg-green-100 text-green-700 px-3 py-1 rounded"
+
+:
+
+"bg-yellow-100 text-yellow-700 px-3 py-1 rounded"
+
+}
+
+>
+
+
+{
+page.basicInfo?.status || "Draft"
+}
+
+
+</span>
+
+
+<button
+
+onClick={()=>
+handleStatusChange(
+page._id,
+page.basicInfo?.status
+)
+}
+
+className="ml-3 text-purple-600 text-sm"
+
+>
+
+Toggle
+
+</button>
+
+
+</td>
+
+
+
+
+
+<td className="border p-4">
+
+{
+formatDate(page.updatedAt)
+}
+
+</td>
+
+
+
+
+
+
+<td className="border p-4">
+
+
+<div className="flex gap-3">
+
+
+<button
+onClick={()=>
+handleEdit(page)
+}
+>
+
+<img
+src={edit}
+className="w-5"
+/>
+
+</button>
+
+
+
+
+<button
+
+onClick={()=>
+handleDelete(page._id)
+}
+
+>
+
+<img
+src={deletee}
+className="w-5"
+/>
+
+
+</button>
+
+
+</div>
+
+
+</td>
+
+
+
+</tr>
+
+
+))
+
+}
+
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+}
+
+
+
+
+
+{/* PAGINATION */}
+
+{
+pagination.totalPages > 1 &&
+
+
+<div className="flex justify-center gap-3 mt-6">
+
+
+<button
+
+disabled={
+!pagination.hasPreviousPage
+}
+
+onClick={()=>
+handlePageChange(
+pagination.currentPage-1
+)
+}
+
+className="border px-3 py-1"
+
+>
+
+Prev
+
+</button>
+
+
+
+
+<span className="px-3 py-1">
+
+Page {pagination.currentPage}
+/
+{pagination.totalPages}
+
+</span>
+
+
+
+
+<button
+
+disabled={
+!pagination.hasNextPage
+}
+
+onClick={()=>
+handlePageChange(
+pagination.currentPage+1
+)
+}
+
+className="border px-3 py-1"
+
+>
+
+Next
+
+</button>
+
+
+</div>
+
+
+}
+
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+{
+isModalOpen &&
+
+<AddNewServicePage
+
+onClose={handleModalClose}
+
+editMode={
+!!editingServicePageId
+}
+
+servicePageId={
+editingServicePageId
+}
+
+/>
+
+}
+
+
+</div>
+
+
   );
+
+
 };
+
 
 export default ServicePages;

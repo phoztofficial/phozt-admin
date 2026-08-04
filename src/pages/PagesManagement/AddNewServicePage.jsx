@@ -1,3 +1,5 @@
+// [ADMIN] phozt-admin/src/pages/PagesManagement/AddNewServicePage.jsx
+
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Content from '../../components/Page HomePage/ServiceContent';
@@ -15,6 +17,7 @@ import {
   clearServicePagesSuccess,
   fetchServicePageById
 } from '../../redux/servicePageSlice';
+import ServiceSubServices from "../../components/ServiceSubServices";
 import { fetchCities } from '../../redux/citiesSlice';
 import { toast } from 'react-toastify';
 
@@ -31,11 +34,10 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       pageTitle: '',
       slugUrl: '',
       h1Description: '',
-      location: '', // This will store the city ObjectId
+      location: '',
       status: 'Published',
       bannerImage: ''
     },
-    // UPDATED CONTENT STRUCTURE
     content: {
       mainHeading: '',
       mainTitle: '',
@@ -53,7 +55,8 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       urls: [],
       linkBlocks: []
     },
-    mainVendors: [], // Only mainVendors, no subVendors or blocks
+    services: [], // ← selected SubService IDs, shown below Hero
+    mainVendors: [],
     reviews: [],
     topSearches: [],
     faqs: [],
@@ -71,7 +74,8 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       sectionTitle: '',
       description: '',
       packages: []
-    }
+    },
+    packages: [], // Event Package cards (Tab 11 in schema — image 2 style cards)
   });
 
   const tabs = [
@@ -79,23 +83,19 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     'Content',
     'SEO',
     'Internal Links',
-    'Main Vendors', // Only Main Vendors tab
+    'Services',
+    'Main Vendors',
     'Reviews',
     'Pricing Packages',
+    'Event Packages',
     'FAQs',
     'Rating Schema',
     'Top Searches'
   ];
 
-  // Fetch cities on component mount
   useEffect(() => {
     dispatch(fetchCities());
   }, [dispatch]);
-
-  // Load data for edit mode
-  // Load data for edit mode
-  // In the edit mode useEffect, replace the content mapping:
-  // In AddNewServicePage.jsx, update the edit mode useEffect (around line 140-180):
 
   useEffect(() => {
     if (editMode && servicePageId) {
@@ -111,7 +111,6 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
             status: currentServicePage.basicInfo?.status || 'Published',
             bannerImage: currentServicePage.basicInfo?.bannerImage || ''
           },
-          // UPDATED CONTENT MAPPING
           content: {
             mainHeading: currentServicePage.content?.mainHeading || '',
             mainTitle: currentServicePage.content?.mainTitle || '',
@@ -129,6 +128,11 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
             urls: [],
             linkBlocks: []
           },
+          // services may arrive as populated SubService objects or plain ID
+          // strings depending on the endpoint — normalize to an ID array.
+          services: (currentServicePage.services || [])
+            .map((s) => (typeof s === 'string' ? s : s?._id))
+            .filter(Boolean),
           mainVendors: currentServicePage.otherVendors?.map(section => ({
             title: section.title || '',
             selectedService: section.selectedService || '',
@@ -145,7 +149,6 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
               services: Array.isArray(vendor.services) ? vendor.services : [],
               portfolioImages: vendor.portfolioImages || [],
               selected: vendor.selected || false,
-              // Add these two missing fields for edit mode
               isPremium: vendor.isPremium || false,
               registeredVendor: vendor.registeredVendor || ''
             })) || []
@@ -167,13 +170,13 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
             sectionTitle: '',
             description: '',
             packages: []
-          }
+          },
+          packages: currentServicePage.packages || [], // ✅ FIX: load Event Packages in edit mode
         });
       }
     }
   }, [editMode, servicePageId, currentServicePage, dispatch]);
 
-  // Handle success and error messages
   useEffect(() => {
     if (error) {
       toast.error(error);
@@ -184,7 +187,6 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       toast.success(message);
       dispatch(clearServicePagesSuccess());
 
-      // Close modal after successful creation/update
       if (onClose) {
         setTimeout(() => onClose(), 1000);
       }
@@ -201,78 +203,51 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     }));
   };
 
-  const handleNestedInputChange = (section, subsection, field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        [subsection]: {
-          ...prev[section][subsection],
-          [field]: value
-        }
-      }
-    }));
-  };
-
   const handleContentUpdate = (contentData) => {
-    setFormData(prev => ({
-      ...prev,
-      content: contentData
-    }));
+    setFormData(prev => ({ ...prev, content: contentData }));
   };
 
   const handleSeoUpdate = (seoData) => {
-    setFormData(prev => ({
-      ...prev,
-      seo: seoData
-    }));
+    setFormData(prev => ({ ...prev, seo: seoData }));
   };
 
   const handleInternalLinksUpdate = (internalLinksData) => {
-    setFormData(prev => ({
-      ...prev,
-      internalLinks: internalLinksData
-    }));
+    setFormData(prev => ({ ...prev, internalLinks: internalLinksData }));
+  };
+
+  const handleServicesUpdate = (servicesData) => {
+    setFormData(prev => ({ ...prev, services: servicesData }));
   };
 
   const handleMainVendorsUpdate = (mainVendorsData) => {
-    setFormData(prev => ({
-      ...prev,
-      mainVendors: mainVendorsData
-    }));
+    setFormData(prev => ({ ...prev, mainVendors: mainVendorsData }));
   };
 
-  // Handle banner image upload
   const handleBannerImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Validate file type
     const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!validTypes.includes(file.type)) {
       toast.error('Please upload a valid image file (JPEG, PNG, GIF, WEBP)');
       return;
     }
 
-    // Validate file size (max 5MB)
-    const maxSize = 5 * 1024 * 1024; // 5MB
+    const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
       toast.error('Image size should be less than 5MB');
       return;
     }
 
-
     try {
-      // Create a preview URL for display
       const previewUrl = URL.createObjectURL(file);
 
-      // Store the file object for later upload
       setFormData(prev => ({
         ...prev,
         basicInfo: {
           ...prev.basicInfo,
-          bannerImage: previewUrl, // For preview
-          bannerImageFile: file    // Store the actual file
+          bannerImage: previewUrl,
+          bannerImageFile: file
         }
       }));
 
@@ -283,137 +258,118 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     }
   };
 
-  // In AddNewServicePage.jsx, update the handleSubmit function (around line 260-290):
-
-const handleSubmit = () => {
-  if (!formData.basicInfo.pageTitle.trim()) {
-    toast.error('Page title is required');
-    return;
-  }
-
-  // Create FormData
-  const formDataToSend = new FormData();
-
-  // Clean mainVendors data - separate files from URLs
-  const otherVendorsWithoutFiles = formData.mainVendors.map((section, sectionIndex) => ({
-    title: section.title || '',
-    selectedService: section.selectedService || '',
-    searchQuery: section.searchQuery || '',
-    isMain: section.isMain || false,
-    vendors: section.vendors ? section.vendors.map((vendor, vendorIndex) => {
-      // Separate existing URLs from file objects
-      const existingUrls = (vendor.portfolioImages || []).filter(
-        img => typeof img === 'string' && (img.startsWith('http') || img.startsWith('data:'))
-      );
-      
-      return {
-        studioName: vendor.studioName || '',
-        studioDescription: vendor.studioDescription || '',
-        eventLocation: vendor.eventLocation || '',
-        rating: vendor.rating || '',
-        pricing: vendor.pricing || '',
-        area: vendor.area || '',
-        vendorSlug: vendor.vendorSlug || '',
-        services: Array.isArray(vendor.services) ? vendor.services : [],
-        isPremium: vendor.isPremium || false,
-        registeredVendor: vendor.registeredVendor || '',
-        portfolioImages: existingUrls, // Keep only URLs, not File objects
-        selected: vendor.selected || false
-      };
-    }) : []
-  }));
-
-  const dataToSend = {
-    basicInfo: {
-      pageTitle: formData.basicInfo.pageTitle?.trim() || '',
-      slugUrl: formData.basicInfo.slugUrl?.trim() || '',
-      h1Description: formData.basicInfo.h1Description?.trim() || '',
-      status: formData.basicInfo.status || 'Published',
-      location: formData.basicInfo.location || '',
-      bannerImage: formData.basicInfo.bannerImageFile ? '' : formData.basicInfo.bannerImage
-    },
-    content: {
-      mainHeading: formData.content.mainHeading || '',
-      mainTitle: formData.content.mainTitle || '',
-      mainDescription: formData.content.mainDescription || '',
-      subDescription: formData.content.subDescription || '',
-      sections: formData.content.sections || []
-    },
-    seo: formData.seo,
-    internalLinks: formData.internalLinks,
-    otherVendors: otherVendorsWithoutFiles,
-    reviews: formData.reviews,
-    topSearches: formData.topSearches,
-    faqs: formData.faqs,
-    ratingSchema: formData.ratingSchema,
-    pricingPackages: formData.pricingPackages
-  };
-
-  console.log('Data being sent to server:', dataToSend);
-
-  // Add all form data as JSON string in 'data' field
-  formDataToSend.append('data', JSON.stringify(dataToSend));
-
-  // Add banner image file if exists
-  if (formData.basicInfo.bannerImageFile) {
-    formDataToSend.append('bannerImage', formData.basicInfo.bannerImageFile);
-  }
-
-  // Add portfolio images from mainVendors
-  formData.mainVendors.forEach((section, sectionIndex) => {
-    if (section.vendors && Array.isArray(section.vendors)) {
-      section.vendors.forEach((vendor, vendorIndex) => {
-        // Check if vendor has portfolio image files
-        if (vendor.portfolioImages && Array.isArray(vendor.portfolioImages)) {
-          // Separate Files from strings (URLs)
-          const portfolioFiles = vendor.portfolioImages.filter(img => img instanceof File);
-          
-          // Add each portfolio image file
-          portfolioFiles.forEach((file, fileIndex) => {
-            formDataToSend.append(`otherVendor${sectionIndex}_vendor${vendorIndex}_portfolio${fileIndex}`, file);
-          });
-        }
-      });
+  const handleSubmit = () => {
+    if (!formData.basicInfo.pageTitle.trim()) {
+      toast.error('Page title is required');
+      return;
     }
-  });
 
-  console.log('FormData being sent:', {
-    hasData: formDataToSend.has('data'),
-    hasBannerImage: formDataToSend.has('bannerImage'),
-    mainVendorsCount: formData.mainVendors.length
-  });
+    const formDataToSend = new FormData();
 
-  // Log FormData contents for debugging
-  for (let [key, value] of formDataToSend.entries()) {
-    console.log(`${key}:`, value instanceof File ? `${value.name} (${value.type}, ${value.size} bytes)` : 
-                value.length > 100 ? `${value.substring(0, 100)}...` : value);
-  }
+    const otherVendorsWithoutFiles = formData.mainVendors.map((section) => ({
+      title: section.title || '',
+      selectedService: section.selectedService || '',
+      searchQuery: section.searchQuery || '',
+      isMain: section.isMain || false,
+      vendors: section.vendors ? section.vendors.map((vendor) => {
+        const existingUrls = (vendor.portfolioImages || []).filter(
+          img => typeof img === 'string' && (img.startsWith('http') || img.startsWith('data:'))
+        );
 
-  if (editMode && servicePageId) {
-    // Update existing service page
-    dispatch(updateServicePage({
-      servicePageId,
-      servicePageData: formDataToSend
+        return {
+          studioName: vendor.studioName || '',
+          studioDescription: vendor.studioDescription || '',
+          eventLocation: vendor.eventLocation || '',
+          rating: vendor.rating || '',
+          pricing: vendor.pricing || '',
+          area: vendor.area || '',
+          vendorSlug: vendor.vendorSlug || '',
+          services: Array.isArray(vendor.services) ? vendor.services : [],
+          isPremium: vendor.isPremium || false,
+          registeredVendor: vendor.registeredVendor || '',
+          portfolioImages: existingUrls,
+          selected: vendor.selected || false
+        };
+      }) : []
     }));
-  } else {
-    // Create new service page
-    dispatch(createServicePage(formDataToSend));
-  }
-};
+
+    // ✅ FIX: convert includedServices from comma-string to array before sending
+    const packagesWithArrays = formData.packages.map((pkg) => ({
+      ...pkg,
+      includedServices: Array.isArray(pkg.includedServices)
+        ? pkg.includedServices
+        : (pkg.includedServices || '').split(',').map((s) => s.trim()).filter(Boolean),
+    }));
+
+    const dataToSend = {
+      basicInfo: {
+        pageTitle: formData.basicInfo.pageTitle?.trim() || '',
+        slugUrl: formData.basicInfo.slugUrl?.trim() || '',
+        h1Description: formData.basicInfo.h1Description?.trim() || '',
+        status: formData.basicInfo.status || 'Published',
+        location: formData.basicInfo.location || '',
+        bannerImage: formData.basicInfo.bannerImageFile ? '' : formData.basicInfo.bannerImage
+      },
+      content: {
+        mainHeading: formData.content.mainHeading || '',
+        mainTitle: formData.content.mainTitle || '',
+        mainDescription: formData.content.mainDescription || '',
+        subDescription: formData.content.subDescription || '',
+        sections: formData.content.sections || []
+      },
+      seo: formData.seo,
+      internalLinks: formData.internalLinks,
+      services: formData.services, // ← array of selected SubService _ids
+      otherVendors: otherVendorsWithoutFiles,
+      reviews: formData.reviews,
+      topSearches: formData.topSearches,
+      faqs: formData.faqs,
+      ratingSchema: formData.ratingSchema,
+      pricingPackages: formData.pricingPackages,
+      packages: packagesWithArrays, // ✅ FIX: include Event Packages in the saved payload
+    };
+
+    console.log('Data being sent to server:', dataToSend);
+
+    formDataToSend.append('data', JSON.stringify(dataToSend));
+
+    if (formData.basicInfo.bannerImageFile) {
+      formDataToSend.append('bannerImage', formData.basicInfo.bannerImageFile);
+    }
+
+    formData.mainVendors.forEach((section, sectionIndex) => {
+      if (section.vendors && Array.isArray(section.vendors)) {
+        section.vendors.forEach((vendor, vendorIndex) => {
+          if (vendor.portfolioImages && Array.isArray(vendor.portfolioImages)) {
+            const portfolioFiles = vendor.portfolioImages.filter(img => img instanceof File);
+
+            portfolioFiles.forEach((file, fileIndex) => {
+              formDataToSend.append(`otherVendor${sectionIndex}_vendor${vendorIndex}_portfolio${fileIndex}`, file);
+            });
+          }
+        });
+      }
+    });
+
+    if (editMode && servicePageId) {
+      dispatch(updateServicePage({
+        servicePageId,
+        servicePageData: formDataToSend
+      }));
+    } else {
+      dispatch(createServicePage(formDataToSend));
+    }
+  };
 
   const handleCancel = () => {
     if (onClose) onClose();
   };
 
-  // Filter only active cities for the dropdown
   const activeCities = cities.filter(city => city.isActive !== false);
-
-  // Get the selected city name for display
   const selectedCity = activeCities.find(city => city._id === formData.basicInfo.location);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      {/* Modal container */}
       <div
         className="bg-white shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -428,7 +384,7 @@ const handleSubmit = () => {
           )}
         </div>
 
-        {/* Tabs: always visible (not scrollable, no overflow-x) */}
+        {/* Tabs */}
         <div className="border-b bg-white">
           <div className="flex px-6 overflow-x-auto">
             {tabs.map((tab) => (
@@ -446,11 +402,10 @@ const handleSubmit = () => {
           </div>
         </div>
 
-        {/* Scrollable form area */}
+        {/* Scrollable form area — EVERY tab panel lives inside this single div */}
         <div className="flex-1 overflow-y-auto p-6">
           {activeTab === 'Basic Info' && (
             <div className="space-y-6">
-              {/* Page Title */}
               <div className="flex gap-6">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-black mb-2">
@@ -510,7 +465,6 @@ const handleSubmit = () => {
                 </div>
               </div>
 
-              {/* Banner Image Upload */}
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
                   Banner Image
@@ -556,7 +510,6 @@ const handleSubmit = () => {
                 </div>
               </div>
 
-              {/* Slug/URL */}
               <div className="flex gap-6">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-black mb-2">
@@ -570,7 +523,6 @@ const handleSubmit = () => {
                     className="w-full px-4 py-2.5 border border-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
                     disabled={isSubmitting}
                   />
-                  {/* Display the URL that will be used for location API */}
                   {selectedCity && formData.basicInfo.slugUrl && (
                     <div className="text-xs text-gray-500 mt-1">
                       Service Page URL: /api/pages/service/slug/{formData.basicInfo.slugUrl}
@@ -579,7 +531,6 @@ const handleSubmit = () => {
                 </div>
               </div>
 
-              {/* Description For H1 */}
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
                   Description For H1
@@ -596,7 +547,6 @@ const handleSubmit = () => {
                 </div>
               </div>
 
-              {/* Status */}
               <div className="flex items-center gap-4 w-full">
                 <label className="block text-sm font-medium text-black">
                   Status
@@ -639,6 +589,14 @@ const handleSubmit = () => {
             />
           )}
 
+          {activeTab === 'Services' && (
+            <ServiceSubServices
+              servicesData={formData.services}
+              onUpdate={handleServicesUpdate}
+              disabled={isSubmitting}
+            />
+          )}
+
           {activeTab === 'Main Vendors' && (
             <MainVendors
               otherVendorsData={formData.mainVendors}
@@ -651,10 +609,7 @@ const handleSubmit = () => {
             <Reviews
               reviewsData={formData.reviews}
               onUpdate={(reviewsData) => {
-                setFormData(prev => ({
-                  ...prev,
-                  reviews: reviewsData
-                }));
+                setFormData(prev => ({ ...prev, reviews: reviewsData }));
               }}
               disabled={isSubmitting}
             />
@@ -664,23 +619,220 @@ const handleSubmit = () => {
             <ServicePricingPackages
               pricingPackagesData={formData.pricingPackages}
               onUpdate={(pricingPackagesData) => {
-                setFormData(prev => ({
-                  ...prev,
-                  pricingPackages: pricingPackagesData
-                }));
+                setFormData(prev => ({ ...prev, pricingPackages: pricingPackagesData }));
               }}
               disabled={isSubmitting}
             />
+          )}
+
+          {/* ✅ Event Packages — image-2-style stat cards, saved to ServicePage.packages */}
+          {activeTab === 'Event Packages' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-black">Event Package Cards</h3>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      packages: [
+                        ...prev.packages,
+                        {
+                          category: 'CORPORATE',
+                          icon: '',
+                          title: '',
+                          description: '',
+                          eventsCount: '195+ Events',
+                          durationRange: '30-90 Days',
+                          startingPrice: 'From 2.5L',
+                          includedServices: '',
+                          rating: 4.9,
+                          reviewCount: 230,
+                        },
+                      ],
+                    }))
+                  }
+                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
+                  disabled={isSubmitting}
+                >
+                  + Add Package Card
+                </button>
+              </div>
+
+              {formData.packages.length === 0 && (
+                <p className="text-sm text-gray-500">No package cards added yet.</p>
+              )}
+
+              {formData.packages.map((pkg, index) => (
+                <div key={index} className="border border-gray-300 rounded-xl p-5 space-y-4 relative">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        packages: prev.packages.filter((_, i) => i !== index),
+                      }))
+                    }
+                    className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
+                    disabled={isSubmitting}
+                  >
+                    Remove
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Category Badge</label>
+                      <input
+                        type="text"
+                        placeholder="CORPORATE or WEDDING"
+                        value={pkg.category}
+                        onChange={(e) => {
+                          const updated = [...formData.packages];
+                          updated[index] = { ...updated[index], category: e.target.value };
+                          setFormData((prev) => ({ ...prev, packages: updated }));
+                        }}
+                        className="w-full px-3 py-2 border border-black text-sm"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Card Title</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Product Launch Events"
+                        value={pkg.title}
+                        onChange={(e) => {
+                          const updated = [...formData.packages];
+                          updated[index] = { ...updated[index], title: e.target.value };
+                          setFormData((prev) => ({ ...prev, packages: updated }));
+                        }}
+                        className="w-full px-3 py-2 border border-black text-sm"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Description</label>
+                    <textarea
+                      value={pkg.description}
+                      onChange={(e) => {
+                        const updated = [...formData.packages];
+                        updated[index] = { ...updated[index], description: e.target.value };
+                        setFormData((prev) => ({ ...prev, packages: updated }));
+                      }}
+                      rows={2}
+                      className="w-full px-3 py-2 border border-black text-sm resize-none"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    <input
+                      type="text"
+                      placeholder="195+ Events"
+                      value={pkg.eventsCount}
+                      onChange={(e) => {
+                        const updated = [...formData.packages];
+                        updated[index] = { ...updated[index], eventsCount: e.target.value };
+                        setFormData((prev) => ({ ...prev, packages: updated }));
+                      }}
+                      className="border border-black p-2 text-sm"
+                      disabled={isSubmitting}
+                    />
+                    <input
+                      type="text"
+                      placeholder="30-90 Days"
+                      value={pkg.durationRange}
+                      onChange={(e) => {
+                        const updated = [...formData.packages];
+                        updated[index] = { ...updated[index], durationRange: e.target.value };
+                        setFormData((prev) => ({ ...prev, packages: updated }));
+                      }}
+                      className="border border-black p-2 text-sm"
+                      disabled={isSubmitting}
+                    />
+                    <input
+                      type="text"
+                      placeholder="From 2.5L"
+                      value={pkg.startingPrice}
+                      onChange={(e) => {
+                        const updated = [...formData.packages];
+                        updated[index] = { ...updated[index], startingPrice: e.target.value };
+                        setFormData((prev) => ({ ...prev, packages: updated }));
+                      }}
+                      className="border border-black p-2 text-sm"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium mb-1">
+                      Included Services (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Photography, Decoration, Catering, AV Systems"
+                      value={
+                        Array.isArray(pkg.includedServices)
+                          ? pkg.includedServices.join(', ')
+                          : pkg.includedServices
+                      }
+                      onChange={(e) => {
+                        const updated = [...formData.packages];
+                        updated[index] = { ...updated[index], includedServices: e.target.value };
+                        setFormData((prev) => ({ ...prev, packages: updated }));
+                      }}
+                      className="w-full px-3 py-2 border border-black text-sm"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Rating</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="1"
+                        max="5"
+                        value={pkg.rating}
+                        onChange={(e) => {
+                          const updated = [...formData.packages];
+                          updated[index] = { ...updated[index], rating: parseFloat(e.target.value) };
+                          setFormData((prev) => ({ ...prev, packages: updated }));
+                        }}
+                        className="w-full px-3 py-2 border border-black text-sm"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-1">Review Count</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={pkg.reviewCount}
+                        onChange={(e) => {
+                          const updated = [...formData.packages];
+                          updated[index] = { ...updated[index], reviewCount: parseInt(e.target.value) || 0 };
+                          setFormData((prev) => ({ ...prev, packages: updated }));
+                        }}
+                        className="w-full px-3 py-2 border border-black text-sm"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
 
           {activeTab === 'FAQs' && (
             <Faqs
               faqsData={formData.faqs}
               onUpdate={(faqsData) => {
-                setFormData(prev => ({
-                  ...prev,
-                  faqs: faqsData
-                }));
+                setFormData(prev => ({ ...prev, faqs: faqsData }));
               }}
               disabled={isSubmitting}
             />
@@ -691,10 +843,7 @@ const handleSubmit = () => {
               ratingSchemaData={formData.ratingSchema}
               defaultType="Service"
               onUpdate={(ratingSchemaData) => {
-                setFormData(prev => ({
-                  ...prev,
-                  ratingSchema: ratingSchemaData
-                }));
+                setFormData(prev => ({ ...prev, ratingSchema: ratingSchemaData }));
               }}
               disabled={isSubmitting}
             />
@@ -710,10 +859,7 @@ const handleSubmit = () => {
                   value={formData.topSearches.join('\n')}
                   onChange={(e) => {
                     const searches = e.target.value.split('\n').filter(s => s.trim());
-                    setFormData(prev => ({
-                      ...prev,
-                      topSearches: searches
-                    }));
+                    setFormData(prev => ({ ...prev, topSearches: searches }));
                   }}
                   rows={8}
                   className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
@@ -744,42 +890,17 @@ const handleSubmit = () => {
           >
             {isSubmitting ? (
               <>
-                <svg
-                  className="w-4 h-4 animate-spin"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                  />
+                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
                 {editMode ? 'Updating...' : 'Creating...'}
               </>
             ) : (
               <>
                 {editMode ? 'Update Service Page' : 'Create Service Page'}
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </>
             )}

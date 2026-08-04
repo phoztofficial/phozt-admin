@@ -10,6 +10,8 @@ import homePagesReducer from './homePageSlice';
 import servicePagesReducer from './servicePageSlice'; // Add this import
 import courseReducer from "./courseSlice";
 import mentorReducer from "./mentorSlice";
+import subServicesReducer from './subServiceSlice';
+
 
 const store = configureStore({
   reducer: {
@@ -22,6 +24,7 @@ const store = configureStore({
     cities: citiesReducer,
     homepages: homePagesReducer,
     servicepages: servicePagesReducer,
+    subServices: subServicesReducer,
 
     // ADD THESE
     courses: courseReducer,

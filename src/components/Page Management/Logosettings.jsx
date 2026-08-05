@@ -1,3 +1,5 @@
+// [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/components/Page Management/Logosettings.jsx
+
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchHeader, updateHeader, clearError, clearSuccess } from '../../redux/headerSlice';
@@ -79,6 +81,9 @@ const LogoSettingsTab = () => {
       logoSettings: {
         siteTitle,
         logoWidth: width,
+        // FIX: siteLogo key was missing here entirely, so the backend
+        // never saw a siteLogo field to update — only siteIcon was included.
+        siteLogo: siteLogoFile ? 'uploading...' : headerData?.logoSettings?.siteLogo || '',
         siteIcon: siteIconFile ? 'uploading...' : headerData?.logoSettings?.siteIcon || '',
       },
       vendorLoginButton: headerData?.vendorLoginButton || { text: 'Vendor Login', link: '/vendor-login', active: true }

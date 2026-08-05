@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Edit, Trash2, Plus, X, Save, Search, ExternalLink } from "lucide-react";
+import { Edit, Trash2, Plus, X, Search, Star } from "lucide-react";
 import Sidebar from "../../components/Sidebar";
 
-// Import actions from your navigation slice
 import {
   createSubService,
   fetchAllSubServices,
@@ -14,18 +13,20 @@ import {
   clearSuccess
 } from "../../redux/navigationSlice";
 
+// Monochrome Black & White WhatsApp SVG Component
+const WhatsAppIcon = ({ className = "w-5 h-5" }) => (
+  <svg className={`fill-current ${className}`} viewBox="0 0 24 24">
+    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.842-1.001z" />
+  </svg>
+);
+
 const DropdownManagement = () => {
   const dispatch = useDispatch();
-  
-  // Get state from Redux store
-  const {
-    navigations,
-    subServices,
-    loading,
-    error,
-    success
-  } = useSelector((state) => state.navigation);
-  
+
+  const { navigations, subServices, loading, error, success } = useSelector(
+    (state) => state.navigation
+  );
+
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingService, setEditingService] = useState(null);
@@ -37,54 +38,35 @@ const DropdownManagement = () => {
     navigationServiceId: "",
     title: "",
     description: "",
-    buttonTitle: "",
-    buttonUrl: "",
-    active: true,
+    events: "",
+    duration: "",
+    price: "",
+    includedServices: "",
+    rating: "",
+    reviews: "",
+    buttonTitle: "Explore Packages",
+    quoteButtonTitle: "Get Free Quote",
+    whatsapp: "",
+    active: true
   };
 
   const [formData, setFormData] = useState(emptyForm);
 
-  // Fetch data on component mount
   useEffect(() => {
     dispatch(fetchAllNavigations());
     dispatch(fetchAllSubServices());
   }, [dispatch]);
 
-  // Handle success/error messages
   useEffect(() => {
     if (success) {
-      // Show success message (you can use a toast notification here)
-      console.log("Operation successful!");
       dispatch(clearSuccess());
     }
-    
     if (error) {
-      // Show error message (you can use a toast notification here)
       console.error("Error:", error);
       dispatch(clearError());
     }
   }, [success, error, dispatch]);
 
-  /* ---------------- IMAGE HANDLING ---------------- */
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-      setImageFile(file);
-      // Don't set image in formData - it will be handled by FormData in API
-    }
-  };
-
-  const removeImage = () => {
-    setImagePreview(null);
-    setImageFile(null);
-  };
-
-  /* ---------------- MODAL FUNCTIONS ---------------- */
   const openAddModal = () => {
     setEditingService(null);
     setFormData(emptyForm);
@@ -96,12 +78,22 @@ const DropdownManagement = () => {
   const openEditModal = (service) => {
     setEditingService(service._id);
     setFormData({
-      navigationServiceId: service.navigationService,
-      title: service.title,
+      navigationServiceId:
+        service.navigationService?._id || service.navigationService || "",
+      title: service.title || "",
       description: service.description || "",
-      buttonTitle: service.buttonTitle || "",
-      buttonUrl: service.buttonUrl || "",
-      active: service.active !== undefined ? service.active : true,
+      events: service.stats?.events || "",
+      duration: service.stats?.duration || "",
+      price: service.stats?.price || "",
+      includedServices: Array.isArray(service.includedServices)
+        ? service.includedServices.join(", ")
+        : "",
+      rating: service.rating?.value ?? "",
+      reviews: service.rating?.reviews ?? "",
+      buttonTitle: service.buttons?.packageText || "Explore Packages",
+      quoteButtonTitle: service.buttons?.quoteText || "Get Free Quote",
+      whatsapp: service.whatsapp || "",
+      active: service.active ?? true
     });
     setImagePreview(service.image || null);
     setImageFile(null);
@@ -117,7 +109,6 @@ const DropdownManagement = () => {
     setIsProcessing(false);
   };
 
-  /* ---------------- SAVE FUNCTION ---------------- */
   const handleSave = async () => {
     if (!formData.navigationServiceId) {
       alert("Please select a parent navigation service");
@@ -130,32 +121,48 @@ const DropdownManagement = () => {
 
     setIsProcessing(true);
 
-    // Prepare form data
     const subServiceData = {
       navigationService: formData.navigationServiceId,
       title: formData.title,
       description: formData.description,
-      buttonTitle: formData.buttonTitle,
-      buttonUrl: formData.buttonUrl,
-      active: formData.active,
+      stats: {
+        events: formData.events,
+        duration: formData.duration,
+        price: formData.price
+      },
+      includedServices: formData.includedServices
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+      rating: {
+        value: Number(formData.rating) || 0,
+        reviews: Number(formData.reviews) || 0
+      },
+      buttons: {
+        packageText: formData.buttonTitle,
+        quoteText: formData.quoteButtonTitle
+      },
+      whatsapp: formData.whatsapp,
+      active: formData.active
     };
 
     try {
       if (editingService) {
-        // Update existing sub-service
-        await dispatch(updateSubService({
-          id: editingService,
-          data: subServiceData,
-          imageFile: imageFile
-        })).unwrap();
+        await dispatch(
+          updateSubService({
+            id: editingService,
+            data: subServiceData,
+            imageFile: imageFile
+          })
+        ).unwrap();
       } else {
-        // Create new sub-service
-        await dispatch(createSubService({
-          data: subServiceData,
-          imageFile: imageFile
-        })).unwrap();
+        await dispatch(
+          createSubService({
+            data: subServiceData,
+            imageFile: imageFile
+          })
+        ).unwrap();
       }
-      
       closeModal();
     } catch (err) {
       console.error("Failed to save sub-service:", err);
@@ -163,7 +170,6 @@ const DropdownManagement = () => {
     }
   };
 
-  /* ---------------- DELETE FUNCTION ---------------- */
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this sub-service?")) {
       try {
@@ -174,387 +180,309 @@ const DropdownManagement = () => {
     }
   };
 
-  /* ---------------- FILTER ---------------- */
-const getNavigationTitle = (navigationService) => {
-  console.log('NavigationService data:', navigationService); // Debug log
-  
-  if (!navigationService) {
-    return "Unknown Service";
-  }
-  
-  // Check if it's an object with title (API response shows it is!)
-  if (navigationService && typeof navigationService === 'object') {
-    return navigationService.title || "Unknown Service";
-  }
-  
-  // Fallback: if it's a string (shouldn't happen with current API)
-  if (typeof navigationService === 'string') {
-    // Check if it's an ObjectId
-    if (navigationService.length === 24) {
-      const nav = navigations.find(n => n._id === navigationService);
+  const getNavigationTitle = (navigationService) => {
+    if (!navigationService) return "Unknown Service";
+    if (typeof navigationService === "object") return navigationService.title || "Unknown Service";
+    if (typeof navigationService === "string") {
+      const nav = (navigations || []).find((n) => n._id === navigationService);
       return nav ? nav.title : "Unknown Service";
     }
-    // If it's already a title string
-    return navigationService;
-  }
-  
-  return "Unknown Service";
-};
+    return "Unknown Service";
+  };
 
-  const filteredServices = subServices.filter(
-    (s) =>
-      s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.description && s.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      getNavigationTitle(s.navigationService).toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredServices = (subServices || []).filter((s) => {
+    const term = searchTerm.toLowerCase();
+    const titleMatch = s.title?.toLowerCase().includes(term);
+    const descMatch = s.description?.toLowerCase().includes(term);
+    const navMatch = getNavigationTitle(s.navigationService).toLowerCase().includes(term);
+    return titleMatch || descMatch || navMatch;
+  });
 
-  // Filter only active navigation services for dropdown
-  const activeNavigations = navigations.filter(nav => nav.active);
+  const activeNavigations = (navigations || []).filter((nav) => nav.active);
 
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
       <div className="flex-1 ml-64 p-6 overflow-y-auto">
-        {/* Header */}
         <div className="mb-8">
           <div className="flex justify-between items-center mb-6">
             <div>
-              <h1 className="text-3xl font-semibold text-gray-900">
-                Sub-Service Management
-              </h1>
+              <h1 className="text-3xl font-semibold text-gray-900">Sub-Service Management</h1>
               <p className="text-gray-600 mt-1">Manage sub-services under navigation services</p>
             </div>
             <button
               onClick={openAddModal}
               disabled={loading}
-              className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition disabled:opacity-50"
             >
               <Plus size={18} /> Add Sub-Service
             </button>
           </div>
 
-          {/* Search Bar */}
           <div className="relative max-w-md">
-            <Search size={18} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-              placeholder="Search sub-services by title, description, or parent service..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+              placeholder="Search sub-services..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
         </div>
 
-        {/* Loading State for initial load */}
-        {loading && subServices.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
-            <p className="text-gray-600 mt-2">Loading sub-services...</p>
-          </div>
-        ) : (
-          <>
-            {/* Sub-Services Grid - Minimalistic Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredServices.map((service) => (
-                <div
-                  key={service._id}
-                  className="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition"
-                >
-                  {/* Image */}
-                  {service.image && (
-                    <div className="h-48 overflow-hidden">
-                      <img
-                        src={service.image}
-                        alt={service.title}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                  )}
-
-                  {/* Content */}
-                  <div className={`p-5 ${!service.image ? 'pt-6' : ''}`}>
-                    {/* Title and Edit/Delete Icons */}
-                    <div className="flex justify-between items-start mb-3">
-                      <h3 className="text-xl font-semibold text-gray-900">{service.title}</h3>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => openEditModal(service)}
-                          className="p-1 text-gray-600 hover:text-black hover:bg-gray-100 rounded"
-                          title="Edit"
-                        >
-                          <Edit size={18} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(service._id)}
-                          className="p-1 text-gray-600 hover:text-red-600 hover:bg-gray-100 rounded"
-                          title="Delete"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Parent Service Badge */}
-                    <span className="inline-block px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded mb-3">
-                      {getNavigationTitle(service.navigationService)}
-                    </span>
-
-                    {/* Description */}
-                    {service.description && (
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                        {service.description}
-                      </p>
-                    )}
-
-                    {/* Button Link */}
-                    {service.buttonTitle && service.buttonUrl && (
-                      <a
-                        href={service.buttonUrl}
-                        className="inline-flex items-center gap-1 text-sm font-medium text-black hover:text-gray-700"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {service.buttonTitle}
-                        <ExternalLink size={14} />
-                      </a>
-                    )}
-
-                    {/* Active Status */}
-                    <div className="mt-4 flex items-center">
-                      <div className={`w-2 h-2 rounded-full mr-2 ${service.active ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                      <span className="text-xs text-gray-500">
-                        {service.active ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
+        {/* Sub-Services Grid Display */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {filteredServices.map((service) => (
+            <div key={service._id} className="bg-white border border-gray-200 rounded-2xl p-6 relative flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="px-3 py-1 bg-gray-100 text-gray-800 text-xs font-semibold uppercase tracking-wider rounded-full">
+                    {getNavigationTitle(service.navigationService)}
+                  </span>
+                  <div className="flex gap-2">
+                    <button onClick={() => openEditModal(service)} className="p-1 text-gray-600 hover:text-black">
+                      <Edit size={18} />
+                    </button>
+                    <button onClick={() => handleDelete(service._id)} className="p-1 text-gray-600 hover:text-red-600">
+                      <Trash2 size={18} />
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Empty State */}
-            {filteredServices.length === 0 && !loading && (
-              <div className="text-center py-12">
-                <div className="text-gray-400 mb-4">
-                  <Search size={48} className="mx-auto" />
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">{service.title}</h3>
+                <p className="text-gray-600 text-sm mb-4">{service.description}</p>
+
+                {/* Stats Tags */}
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {service.stats?.events && (
+                    <span className="px-3 py-1 border border-gray-300 rounded-lg text-xs font-medium text-gray-700">
+                      {service.stats.events}
+                    </span>
+                  )}
+                  {service.stats?.duration && (
+                    <span className="px-3 py-1 border border-gray-300 rounded-lg text-xs font-medium text-gray-700">
+                      {service.stats.duration}
+                    </span>
+                  )}
+                  {service.stats?.price && (
+                    <span className="px-3 py-1 border border-gray-300 rounded-lg text-xs font-medium text-gray-700">
+                      {service.stats.price}
+                    </span>
+                  )}
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  {searchTerm ? "No sub-services found" : "No sub-services yet"}
-                </h3>
-                <p className="text-gray-600">
-                  {searchTerm ? "Try a different search term" : "Add your first sub-service"}
-                </p>
+
+                <hr className="my-4 border-gray-100" />
+
+                {/* Included Services */}
+                {service.includedServices?.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Included Services</p>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {service.includedServices.map((item, idx) => (
+                        <span key={idx} className="px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-700">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Safe Rating Rendering */}
+                {service.rating && typeof service.rating === "object" && service.rating.value > 0 && (
+                  <div className="flex items-center gap-1 text-sm font-semibold mb-6">
+                    <Star size={16} className="fill-black text-black" />
+                    <span>{service.rating.value}</span>
+                    <span className="text-gray-400 font-normal">({service.rating.reviews ?? 0} Reviews)</span>
+                  </div>
+                )}
               </div>
-            )}
-          </>
-        )}
+
+              {/* Dynamic Buttons */}
+              <div className="flex gap-3 items-center pt-4 border-t border-gray-100">
+                <button className="flex-1 py-3 px-4 bg-black text-white font-medium text-sm rounded-xl">
+                  {service.buttons?.packageText || "Explore Packages"}
+                </button>
+                <button className="flex-1 py-3 px-4 bg-white border border-black font-medium text-sm rounded-xl text-black">
+                  {service.buttons?.quoteText || "Get Free Quote"}
+                </button>
+                {service.whatsapp && (
+                  <a
+                    href={`https://wa.me/${service.whatsapp}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-3 border border-gray-300 rounded-xl hover:bg-gray-100 transition flex items-center justify-center text-black"
+                    title="Chat on WhatsApp"
+                  >
+                    <WhatsAppIcon className="w-5 h-5 text-black" />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* ================= MODAL ================= */}
+      {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-xl border border-gray-200 shadow-xl">
-            {/* Header */}
+          <div className="bg-white w-full max-w-2xl rounded-2xl border border-gray-200 shadow-2xl overflow-hidden">
             <div className="flex justify-between items-center p-6 border-b">
-              <h2 className="text-xl font-semibold">
-                {editingService ? "Edit Sub-Service" : "Add Sub-Service"}
-              </h2>
-              <button
-                onClick={closeModal}
-                className="p-1 hover:bg-gray-100 rounded"
-                disabled={isProcessing}
-              >
+              <h2 className="text-xl font-bold">{editingService ? "Edit Sub-Service" : "Add Sub-Service"}</h2>
+              <button onClick={closeModal} className="p-1 hover:bg-gray-100 rounded-full">
                 <X size={20} />
               </button>
             </div>
 
-            {/* Form */}
-            <div className="p-6 max-h-[70vh] overflow-y-auto">
-              <div className="space-y-4">
-                {/* Parent Navigation Service Dropdown */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Parent Navigation Service *
-                  </label>
-                  <select
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent disabled:opacity-50"
-                    value={formData.navigationServiceId}
-                    onChange={(e) => setFormData({ 
-                      ...formData, 
-                      navigationServiceId: e.target.value 
-                    })}
-                    disabled={isProcessing}
-                    required
-                  >
-                    <option value="">Select a navigation service</option>
-                    {loading ? (
-                      <option value="" disabled>Loading navigation services...</option>
-                    ) : activeNavigations.length === 0 ? (
-                      <option value="" disabled>No active navigation services found</option>
-                    ) : (
-                      activeNavigations.map((nav) => (
-                        <option key={nav._id} value={nav._id}>
-                          {nav.title}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
+            <div className="p-6 max-h-[75vh] overflow-y-auto space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Parent Service *</label>
+                <select
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                  value={formData.navigationServiceId}
+                  onChange={(e) => setFormData({ ...formData, navigationServiceId: e.target.value })}
+                >
+                  <option value="">Select Parent Navigation</option>
+                  {activeNavigations.map((nav) => (
+                    <option key={nav._id} value={nav._id}>{nav.title}</option>
+                  ))}
+                </select>
+              </div>
 
-                {/* Sub-Service Title */}
+              <div>
+                <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Title *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Product Launch Events"
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Description</label>
+                <textarea
+                  rows={2}
+                  placeholder="Service description..."
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                />
+              </div>
+
+              {/* Stats Group */}
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Sub-Service Title *
-                  </label>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Events Stat</label>
                   <input
                     type="text"
-                    placeholder="Enter sub-service title"
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent disabled:opacity-50"
-                    value={formData.title}
-                    onChange={(e) =>
-                      setFormData({ ...formData, title: e.target.value })
-                    }
-                    disabled={isProcessing}
-                    required
+                    placeholder="e.g. 195+ Events"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.events}
+                    onChange={(e) => setFormData({ ...formData, events: e.target.value })}
                   />
                 </div>
-
-                {/* Description */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    placeholder="Describe the sub-service..."
-                    rows={3}
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent disabled:opacity-50"
-                    value={formData.description}
-                    onChange={(e) =>
-                      setFormData({ ...formData, description: e.target.value })
-                    }
-                    disabled={isProcessing}
-                  />
-                </div>
-
-                {/* Button Title */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Button Title (Optional)
-                  </label>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Duration Stat</label>
                   <input
                     type="text"
-                    placeholder="e.g., Learn More, Book Now"
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent disabled:opacity-50"
+                    placeholder="e.g. 30-90 Days"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.duration}
+                    onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Price Stat</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. From 2.5L"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Included Services (comma separated)</label>
+                <input
+                  type="text"
+                  placeholder="Photography, Decoration, Catering, AV Systems"
+                  className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                  value={formData.includedServices}
+                  onChange={(e) => setFormData({ ...formData, includedServices: e.target.value })}
+                />
+              </div>
+
+              {/* Ratings */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Rating Value</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    placeholder="4.9"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.rating}
+                    onChange={(e) => setFormData({ ...formData, rating: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Review Count</label>
+                  <input
+                    type="number"
+                    placeholder="230"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.reviews}
+                    onChange={(e) => setFormData({ ...formData, reviews: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              {/* Buttons and WhatsApp Input */}
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Explore Button Label</label>
+                  <input
+                    type="text"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
                     value={formData.buttonTitle}
-                    onChange={(e) =>
-                      setFormData({ ...formData, buttonTitle: e.target.value })
-                    }
-                    disabled={isProcessing}
+                    onChange={(e) => setFormData({ ...formData, buttonTitle: e.target.value })}
                   />
                 </div>
-
-                {/* Button URL */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Button URL (Optional)
-                  </label>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Quote Button Label</label>
                   <input
-                    type="url"
-                    placeholder="https://example.com/service"
-                    className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent disabled:opacity-50"
-                    value={formData.buttonUrl}
-                    onChange={(e) =>
-                      setFormData({ ...formData, buttonUrl: e.target.value })
-                    }
-                    disabled={isProcessing}
+                    type="text"
+                    className="w-full border border-gray-300 rounded-lg p-2.5 text-sm"
+                    value={formData.quoteButtonTitle}
+                    onChange={(e) => setFormData({ ...formData, quoteButtonTitle: e.target.value })}
                   />
                 </div>
-
-                {/* Image Upload */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Image (Optional)
-                  </label>
-                  {imagePreview ? (
-                    <div className="relative">
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-48 object-cover rounded-lg"
-                      />
-                      <button
-                        type="button"
-                        onClick={removeImage}
-                        className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full hover:bg-red-600"
-                        disabled={isProcessing}
-                      >
-                        <X size={16} />
-                      </button>
+                  <label className="block text-xs font-bold uppercase text-gray-600 mb-1">WhatsApp Number</label>
+                  <div className="relative flex items-center">
+                    <div className="absolute left-3 flex items-center pointer-events-none text-black">
+                      <WhatsAppIcon className="w-4 h-4 text-black" />
                     </div>
-                  ) : (
-                    <div className="border border-gray-300 rounded-lg p-4 text-center">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="hidden"
-                        id="image-upload"
-                        disabled={isProcessing}
-                      />
-                      <label
-                        htmlFor="image-upload"
-                        className={`cursor-pointer flex flex-col items-center ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      >
-                        <Plus size={24} className="text-gray-400 mb-2" />
-                        <span className="text-sm text-gray-600">Upload Image</span>
-                      </label>
-                    </div>
-                  )}
-                </div>
-
-                {/* Active Status */}
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id="activeStatus"
-                    className="w-4 h-4 text-black rounded focus:ring-black disabled:opacity-50"
-                    checked={formData.active}
-                    onChange={(e) =>
-                      setFormData({ ...formData, active: e.target.checked })
-                    }
-                    disabled={isProcessing}
-                  />
-                  <label htmlFor="activeStatus" className="ml-2 text-sm text-gray-700">
-                    Active Sub-Service
-                  </label>
+                    <input
+                      type="text"
+                      placeholder="919876543210"
+                      className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                      value={formData.whatsapp}
+                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Footer */}
-            <div className="flex justify-end gap-3 p-6 border-t">
-              <button
-                onClick={closeModal}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
-                disabled={isProcessing}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isProcessing || !formData.navigationServiceId || !formData.title}
-              >
-                {isProcessing ? (
-                  <span className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    Processing...
-                  </span>
-                ) : editingService ? (
-                  "Update"
-                ) : (
-                  "Add"
-                )}
+            <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+              <button onClick={closeModal} className="px-4 py-2 border rounded-lg text-sm font-medium">Cancel</button>
+              <button onClick={handleSave} disabled={isProcessing} className="px-4 py-2 bg-black text-white rounded-lg text-sm font-medium">
+                {isProcessing ? "Saving..." : editingService ? "Update" : "Add"}
               </button>
             </div>
           </div>

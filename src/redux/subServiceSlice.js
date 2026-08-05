@@ -227,6 +227,7 @@ const subServiceSlice = createSlice({
     .addCase(createSubService.pending,(state)=>{
 
       state.loading=true;
+      state.error=null;
 
     })
 
@@ -263,11 +264,19 @@ const subServiceSlice = createSlice({
 
 
 
-
     // UPDATE
+
+    .addCase(updateSubService.pending,(state)=>{
+
+      state.loading=true;
+      state.error=null;
+
+    })
+
 
     .addCase(updateSubService.fulfilled,(state,action)=>{
 
+      state.loading=false;
 
       const index =
         state.subServices.findIndex(
@@ -291,12 +300,30 @@ const subServiceSlice = createSlice({
     })
 
 
+    .addCase(updateSubService.rejected,(state,action)=>{
+
+      state.loading=false;
+
+      state.error=action.payload;
+
+    })
+
+
 
 
     // DELETE
 
+    .addCase(deleteSubService.pending,(state)=>{
+
+      state.loading=true;
+      state.error=null;
+
+    })
+
+
     .addCase(deleteSubService.fulfilled,(state,action)=>{
 
+      state.loading=false;
 
       state.subServices =
         state.subServices.filter(
@@ -309,6 +336,15 @@ const subServiceSlice = createSlice({
       state.message=
         "Sub-service deleted successfully";
 
+
+    })
+
+
+    .addCase(deleteSubService.rejected,(state,action)=>{
+
+      state.loading=false;
+
+      state.error=action.payload;
 
     });
 

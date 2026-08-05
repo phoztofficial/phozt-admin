@@ -24,6 +24,7 @@ import { toast } from 'react-toastify';
 const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) => {
   const dispatch = useDispatch();
 
+  const [packages,setPackages] = useState([]);
   const { loadingAction, error, success, message, currentServicePage } = useSelector((state) => state.servicepages);
   const { cities, loading: citiesLoading } = useSelector((state) => state.cities);
   const isSubmitting = loadingAction;
@@ -89,6 +90,7 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     'Pricing Packages',
     'Event Packages',
     'FAQs',
+    'packages',
     'Rating Schema',
     'Top Searches'
   ];
@@ -192,6 +194,26 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       }
     }
   }, [error, success, message, dispatch, onClose]);
+
+  const addPackage = ()=>{
+
+setPackages([
+ ...packages,
+ {
+ category:"",
+ icon:"",
+ title:"",
+ description:"",
+ eventsCount:"",
+ durationRange:"",
+ startingPrice:"",
+ includedServices:[],
+ rating:4.9,
+ reviewCount:230
+ }
+])
+
+}
 
   const handleInputChange = (section, field, value) => {
     setFormData(prev => ({

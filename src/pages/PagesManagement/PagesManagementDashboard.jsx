@@ -1,3 +1,4 @@
+// [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/pages/PagesManagementDashboard.jsx
 // PagesManagementDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import {
@@ -315,32 +316,14 @@ const PagesManagementDashboard = () => {
                     Header Management
                   </h2>
                   <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setEditingNavigation(null);
-                        setIsModalOpen(true);
-                      }}
-                      className="px-4 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-1"
-                    >
-                      <span>+</span>
-                      <span>Add Service</span>
-                    </button>
+                    {/* Add Service button removed */}
 
-                    {/* Add this button here */}
                     <button
                       onClick={() => navigate('/add-events')}
                       className="px-4 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-1"
                     >
                       <span>+</span>
                       <span>Add Events</span>
-                    </button>
-
-                    <button
-                      onClick={() => navigate('/dropdown-management')}
-                      className="px-4 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-1"
-                    >
-                      <span>+</span>
-                      <span>Dropdown Management</span>
                     </button>
                   </div>
                 </div>

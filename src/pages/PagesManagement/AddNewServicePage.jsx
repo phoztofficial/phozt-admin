@@ -90,7 +90,7 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     'Pricing Packages',
     'Event Packages',
     'FAQs',
-    'packages',
+    'Sub Services',
     'Rating Schema',
     'Top Searches'
   ];

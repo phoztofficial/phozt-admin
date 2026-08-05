@@ -1,28 +1,35 @@
-// [ADMIN] src/redux/slices/servicePageSlice.js
+// [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/redux/slices/servicePageSlice.js
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axiosInstance from "../../service/api"; // adjust to match your existing slices' import
-
-const BASE = "/pages/service";
+import {
+  apiCreateServicePage,
+  apiGetAllServicePages,
+  apiGetServicePageById,
+  apiUpdateServicePage,
+  apiDeleteServicePage,
+} from "../../service/api"; // uses the real, already-working endpoints
 
 export const fetchServicePages = createAsyncThunk(
   "servicePage/fetchAll",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axiosInstance.get(BASE);
-      return res.data.data; // adjust to your API's response shape
+      const res = await apiGetAllServicePages();
+      // apiGetAllServicePages -> GET /pages/service/all
+      // response shape: { success, data: { servicePages, pagination, ... } }
+      return res.data?.data?.servicePages || [];
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || err.message);
     }
   }
 );
 
-export const fetchServicePageBySlug = createAsyncThunk(
+export const fetchServicePageById = createAsyncThunk(
   "servicePage/fetchOne",
-  async (slug, { rejectWithValue }) => {
+  async (id, { rejectWithValue }) => {
     try {
-      const res = await axiosInstance.get(`${BASE}/${slug}`);
-      return res.data.data;
+      const res = await apiGetServicePageById(id);
+      // GET /pages/service/:servicePageId -> { success, data: <full doc> }
+      return res.data?.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || err.message);
     }
@@ -31,12 +38,21 @@ export const fetchServicePageBySlug = createAsyncThunk(
 
 export const saveServicePage = createAsyncThunk(
   "servicePage/save",
-  async ({ slug, payload, isNew }, { rejectWithValue }) => {
+  async ({ id, payload, isNew, bannerImageFile }, { rejectWithValue }) => {
     try {
+      // Backend expects multipart/form-data with a single `data` field
+      // holding the JSON payload, plus optional file fields (e.g. bannerImage).
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(payload));
+      if (bannerImageFile) {
+        formData.append("bannerImage", bannerImageFile);
+      }
+
       const res = isNew
-        ? await axiosInstance.post(BASE, payload)
-        : await axiosInstance.put(`${BASE}/${slug}`, payload);
-      return res.data.data;
+        ? await apiCreateServicePage(formData) // POST /pages/service/create
+        : await apiUpdateServicePage(id, formData); // PUT /pages/service/:id
+
+      return res.data?.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || err.message);
     }
@@ -45,10 +61,10 @@ export const saveServicePage = createAsyncThunk(
 
 export const deleteServicePage = createAsyncThunk(
   "servicePage/delete",
-  async (slug, { rejectWithValue }) => {
+  async (id, { rejectWithValue }) => {
     try {
-      await axiosInstance.delete(`${BASE}/${slug}`);
-      return slug;
+      await apiDeleteServicePage(id); // DELETE /pages/service/:id
+      return id;
     } catch (err) {
       return rejectWithValue(err.response?.data?.message || err.message);
     }
@@ -56,8 +72,8 @@ export const deleteServicePage = createAsyncThunk(
 );
 
 const initialState = {
-  list: [],       // all service pages (summary, for the left-hand list)
-  active: null,    // full record currently open in the editor
+  list: [], // summary docs (has _id + basicInfo), for the left-hand list
+  active: null, // full record currently open in the editor
   loading: false,
   saving: false,
   error: null,
@@ -73,13 +89,12 @@ const servicePageSlice = createSlice({
     clearActiveServicePage(state) {
       state.active = null;
     },
-    updateActiveField(state, action) {
-      // action.payload: { path: ["hero", "heading"], value }
-      const { path, value } = action.payload;
-      let node = state.active;
-      for (let i = 0; i < path.length - 1; i++) node = node[path[i]];
-      node[path[path.length - 1]] = value;
-    },
+updateActiveField(state, action) {
+  const { path, value } = action.payload;
+  let node = state.active;
+  for (let i = 0; i < path.length - 1; i++) node = node[path[i]];
+  node[path[path.length - 1]] = value;
+},
   },
   extraReducers: (builder) => {
     builder
@@ -95,7 +110,7 @@ const servicePageSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(fetchServicePageBySlug.fulfilled, (state, action) => {
+      .addCase(fetchServicePageById.fulfilled, (state, action) => {
         state.active = action.payload;
       })
       .addCase(saveServicePage.pending, (state) => {
@@ -104,7 +119,7 @@ const servicePageSlice = createSlice({
       .addCase(saveServicePage.fulfilled, (state, action) => {
         state.saving = false;
         state.active = action.payload;
-        const idx = state.list.findIndex((s) => s.slug === action.payload.slug);
+        const idx = state.list.findIndex((s) => s._id === action.payload._id);
         if (idx >= 0) state.list[idx] = action.payload;
         else state.list.push(action.payload);
       })
@@ -113,8 +128,8 @@ const servicePageSlice = createSlice({
         state.error = action.payload;
       })
       .addCase(deleteServicePage.fulfilled, (state, action) => {
-        state.list = state.list.filter((s) => s.slug !== action.payload);
-        if (state.active?.slug === action.payload) state.active = null;
+        state.list = state.list.filter((s) => s._id !== action.payload);
+        if (state.active?._id === action.payload) state.active = null;
       });
   },
 });

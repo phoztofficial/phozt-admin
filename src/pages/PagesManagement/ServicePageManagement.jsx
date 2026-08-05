@@ -1,10 +1,10 @@
-// [ADMIN] src/pages/PagesManagement/ServicePageManagement.jsx
+// [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/pages/PagesManagement/ServicePageManagement.jsx
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchServicePages,
-  fetchServicePageBySlug,
+  fetchServicePageById,
   saveServicePage,
   deleteServicePage,
   setActiveServicePage,
@@ -13,43 +13,60 @@ import {
 } from "../../redux/slices/servicePageSlice";
 
 const emptyServicePage = () => ({
-  slug: "",
-  navLabel: "",
-  hero: { heading: "", subheading: "", searchPlaceholder: "", defaultLocation: "" },
-  trustBadges: [],
+  basicInfo: {
+    pageTitle: "",
+    slugUrl: "",
+    h1Description: "",
+    status: "Published",
+    location: "",
+    bannerImage: "",
+  },
+  packageSectionTitle: "",
+  packageSectionDescription: "",
   packages: [],
   faqs: [],
-  seo: { metaTitle: "", metaDescription: "", ogImage: "", seoContentHtml: "" },
+  seo: { metaTitle: "", metaDescription: "", focusedKeyword: "", ogImage: "", seoContentHtml: "" },
 });
 
 export default function ServicePageManagement() {
   const dispatch = useDispatch();
   const { list, active, loading, saving } = useSelector((s) => s.servicePage);
   const [isNew, setIsNew] = useState(false);
+  const [bannerImageFile, setBannerImageFile] = useState(null);
 
   useEffect(() => {
     dispatch(fetchServicePages());
   }, [dispatch]);
 
-  const openExisting = (slug) => {
+  const openExisting = (id) => {
     setIsNew(false);
-    dispatch(fetchServicePageBySlug(slug));
+    setBannerImageFile(null);
+    dispatch(fetchServicePageById(id));
   };
 
   const openNew = () => {
     setIsNew(true);
+    setBannerImageFile(null);
     dispatch(setActiveServicePage(emptyServicePage()));
   };
 
   const setField = (path, value) => dispatch(updateActiveField({ path, value }));
 
   const handleSave = () => {
-    if (!active?.slug) return alert("Slug is required (e.g. event-management)");
-    dispatch(saveServicePage({ slug: active.slug, payload: active, isNew }));
+    if (!active?.basicInfo?.pageTitle) return alert("Page Title is required");
+    if (!active?.basicInfo?.slugUrl) return alert("Slug URL is required (e.g. event-management)");
+    dispatch(
+      saveServicePage({
+        id: active._id,
+        payload: active,
+        isNew,
+        bannerImageFile,
+      })
+    );
   };
 
-  const handleDelete = (slug) => {
-    if (confirm(`Delete service page "${slug}"?`)) dispatch(deleteServicePage(slug));
+  const handleDelete = (id) => {
+    if (confirm("Delete this service page?")) dispatch(deleteServicePage(id));
   };
 
   // --- repeatable list helpers -------------------------------------------
@@ -87,18 +104,20 @@ export default function ServicePageManagement() {
         <div className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0">
           {list.map((sp) => (
             <div
-              key={sp.slug}
+              key={sp._id}
               className={`shrink-0 lg:shrink border rounded-lg p-3 cursor-pointer min-w-[180px] lg:min-w-0 ${
-                active?.slug === sp.slug ? "border-black bg-gray-50" : "border-gray-200"
+                active?._id === sp._id ? "border-black bg-gray-50" : "border-gray-200"
               }`}
-              onClick={() => openExisting(sp.slug)}
+              onClick={() => openExisting(sp._id)}
             >
-              <p className="font-medium text-sm">{sp.navLabel || sp.slug}</p>
-              <p className="text-xs text-gray-500">/service/{sp.slug}</p>
+              <p className="font-medium text-sm">
+                {sp.basicInfo?.pageTitle || sp.basicInfo?.slugUrl}
+              </p>
+              <p className="text-xs text-gray-500">/{sp.basicInfo?.slugUrl}</p>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleDelete(sp.slug);
+                  handleDelete(sp._id);
                 }}
                 className="text-xs text-red-500 mt-1"
               >
@@ -119,102 +138,114 @@ export default function ServicePageManagement() {
             <Section title="Basic Info">
               <Grid>
                 <Field
-                  label="Slug (URL path — e.g. event-management)"
-                  value={active.slug}
+                  label="Page Title"
+                  value={active.basicInfo.pageTitle}
+                  onChange={(v) => setField(["basicInfo", "pageTitle"], v)}
+                />
+                <Field
+                  label="Slug URL (e.g. event-management)"
+                  value={active.basicInfo.slugUrl}
                   disabled={!isNew}
-                  onChange={(v) => setField(["slug"], v.trim().toLowerCase().replace(/\s+/g, "-"))}
-                />
-                <Field
-                  label="Nav Label (must match HeaderTwo nav item)"
-                  value={active.navLabel}
-                  onChange={(v) => setField(["navLabel"], v)}
-                />
-              </Grid>
-            </Section>
-
-            {/* Hero */}
-            <Section title="Hero Section">
-              <Grid>
-                <Field
-                  label="Heading"
-                  value={active.hero.heading}
-                  onChange={(v) => setField(["hero", "heading"], v)}
-                />
-                <Field
-                  label="Search Placeholder"
-                  value={active.hero.searchPlaceholder}
-                  onChange={(v) => setField(["hero", "searchPlaceholder"], v)}
-                />
-                <Field
-                  label="Default Location"
-                  value={active.hero.defaultLocation}
-                  onChange={(v) => setField(["hero", "defaultLocation"], v)}
+                  onChange={(v) =>
+                    setField(
+                      ["basicInfo", "slugUrl"],
+                      v.trim().toLowerCase().replace(/\s+/g, "-")
+                    )
+                  }
                 />
               </Grid>
               <TextArea
-                label="Subheading"
-                value={active.hero.subheading}
-                onChange={(v) => setField(["hero", "subheading"], v)}
+                label="H1 / Intro Description"
+                value={active.basicInfo.h1Description}
+                onChange={(v) => setField(["basicInfo", "h1Description"], v)}
               />
+
+              <div>
+                <label className="block text-sm mb-1">
+                  <span className="text-gray-600">Banner Image</span>
+                </label>
+                {active.basicInfo.bannerImage && (
+                  <img
+                    src={active.basicInfo.bannerImage}
+                    alt="Current banner"
+                    className="w-full max-w-xs h-32 object-cover rounded-md border border-gray-200 mb-2"
+                  />
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setBannerImageFile(e.target.files[0] || null)}
+                  className="text-sm"
+                />
+              </div>
             </Section>
 
-            {/* Trust Badges */}
-            <Section
-              title="Trust Badges"
-              onAdd={() => addItem("trustBadges", { icon: "", value: "", label: "" })}
-            >
-              {active.trustBadges.map((b, i) => (
-                <RepeatRow key={i} onRemove={() => removeItem("trustBadges", i)}>
-                  <Grid cols={3}>
-                    <Field label="Icon" value={b.icon} onChange={(v) => updateItem("trustBadges", i, "icon", v)} />
-                    <Field label="Value" value={b.value} onChange={(v) => updateItem("trustBadges", i, "value", v)} />
-                    <Field label="Label" value={b.label} onChange={(v) => updateItem("trustBadges", i, "label", v)} />
-                  </Grid>
-                </RepeatRow>
-              ))}
-            </Section>
+{/* Packages */}
+<Section
+  title="Package Cards"
+  onAdd={() =>
+    addItem("packages", {
+      category: "",
+      icon: "",
+      title: "",
+      description: "",
+      eventsCount: "",
+      durationRange: "",
+      startingPrice: "",
+      includedServices: [],
+      rating: 0,
+      reviewCount: 0,
+    })
+  }
+>
+  {/* Section Header Controls */}
+  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4 space-y-3">
+    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+      Section Header Controls
+    </h4>
+    <Field
+      label="Package Section Title"
+      value={active.packageSectionTitle}
+      onChange={(v) => setField(["packageSectionTitle"], v)}
+    />
+    <TextArea
+      label="Package Section Description"
+      value={active.packageSectionDescription}
+      onChange={(v) => setField(["packageSectionDescription"], v)}
+    />
+  </div>
 
-            {/* Packages */}
-            <Section
-              title="Package Cards"
-              onAdd={() =>
-                addItem("packages", {
-                  category: "",
-                  icon: "",
-                  title: "",
-                  description: "",
-                  eventsCount: "",
-                  durationRange: "",
-                  startingPrice: "",
-                  includedServices: [],
-                  rating: 0,
-                  reviewCount: 0,
-                })
-              }
-            >
-              {active.packages.map((p, i) => (
-                <RepeatRow key={i} onRemove={() => removeItem("packages", i)}>
-                  <Grid>
-                    <Field label="Category tag (e.g. CORPORATE)" value={p.category} onChange={(v) => updateItem("packages", i, "category", v)} />
-                    <Field label="Title" value={p.title} onChange={(v) => updateItem("packages", i, "title", v)} />
-                    <Field label="Events Count (e.g. 195+ Events)" value={p.eventsCount} onChange={(v) => updateItem("packages", i, "eventsCount", v)} />
-                    <Field label="Duration Range (e.g. 30-90 Days)" value={p.durationRange} onChange={(v) => updateItem("packages", i, "durationRange", v)} />
-                    <Field label="Starting Price (e.g. From 2.5L)" value={p.startingPrice} onChange={(v) => updateItem("packages", i, "startingPrice", v)} />
-                    <Field label="Rating" type="number" value={p.rating} onChange={(v) => updateItem("packages", i, "rating", Number(v))} />
-                    <Field label="Review Count" type="number" value={p.reviewCount} onChange={(v) => updateItem("packages", i, "reviewCount", Number(v))} />
-                    <Field
-                      label="Included Services (comma separated)"
-                      value={(p.includedServices || []).join(", ")}
-                      onChange={(v) =>
-                        updateItem("packages", i, "includedServices", v.split(",").map((s) => s.trim()).filter(Boolean))
-                      }
-                    />
-                  </Grid>
-                  <TextArea label="Description" value={p.description} onChange={(v) => updateItem("packages", i, "description", v)} />
-                </RepeatRow>
-              ))}
-            </Section>
-
+  {/* Existing Package Cards Loop */}
+  {active.packages.map((p, i) => (
+    <RepeatRow key={i} onRemove={() => removeItem("packages", i)}>
+      <Grid>
+        <Field label="Category tag (e.g. CORPORATE)" value={p.category} onChange={(v) => updateItem("packages", i, "category", v)} />
+        <Field label="Icon (image URL)" value={p.icon} onChange={(v) => updateItem("packages", i, "icon", v)} />
+        <Field label="Title" value={p.title} onChange={(v) => updateItem("packages", i, "title", v)} />
+        <Field label="Events Count (e.g. 195+ Events)" value={p.eventsCount} onChange={(v) => updateItem("packages", i, "eventsCount", v)} />
+        <Field label="Duration Range (e.g. 30-90 Days)" value={p.durationRange} onChange={(v) => updateItem("packages", i, "durationRange", v)} />
+        <Field label="Starting Price (e.g. From 2.5L)" value={p.startingPrice} onChange={(v) => updateItem("packages", i, "startingPrice", v)} />
+        <Field label="Rating" type="number" value={p.rating} onChange={(v) => updateItem("packages", i, "rating", Number(v))} />
+        <Field label="Review Count" type="number" value={p.reviewCount} onChange={(v) => updateItem("packages", i, "reviewCount", Number(v))} />
+        <Field
+          label="Included Services (comma separated)"
+          value={(p.includedServices || []).join(", ")}
+          onChange={(v) =>
+            updateItem("packages", i, "includedServices", v.split(",").map((s) => s.trim()).filter(Boolean))
+          }
+        />
+      </Grid>
+      {p.icon && (
+        <img
+          src={p.icon}
+          alt="Icon preview"
+          className="w-10 h-10 object-contain border border-gray-200 rounded p-1"
+        />
+      )}
+      <TextArea label="Description" value={p.description} onChange={(v) => updateItem("packages", i, "description", v)} />
+    </RepeatRow>
+  ))}
+</Section>
             {/* FAQs */}
             <Section title="FAQs" onAdd={() => addItem("faqs", { question: "", answer: "" })}>
               {active.faqs.map((f, i) => (
@@ -229,6 +260,7 @@ export default function ServicePageManagement() {
             <Section title="SEO">
               <Grid>
                 <Field label="Meta Title" value={active.seo.metaTitle} onChange={(v) => setField(["seo", "metaTitle"], v)} />
+                <Field label="Focused Keyword" value={active.seo.focusedKeyword} onChange={(v) => setField(["seo", "focusedKeyword"], v)} />
                 <Field label="OG Image URL" value={active.seo.ogImage} onChange={(v) => setField(["seo", "ogImage"], v)} />
               </Grid>
               <TextArea

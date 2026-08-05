@@ -19,9 +19,7 @@ import {
   X,
   Star,
 } from "lucide-react";
-import {
-  apiUploadMentorAvatar,
-} from "../../service/api";
+
 
 
 const emptyCourse = {
@@ -41,7 +39,6 @@ const emptyCourse = {
 const emptyMentor = {
   name: "",
   initials: "",
-  avatarUrl: "",
   role: "",
   rating: 4.5,
   reviewCount: 0,
@@ -84,26 +81,7 @@ export default function CoursesMentorsManagement() {
   };
 
   const closeModal = () => setModal(null);
-const handleAvatarUpload = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
 
-  try {
-    const res = await apiUploadMentorAvatar(file);
-
-    console.log("UPLOAD RESPONSE", res);
-
-    setModal((prev) => ({
-      ...prev,
-      data: {
-        ...prev.data,
-        avatarUrl: res.data.url,
-      },
-    }));
-  } catch (err) {
-    console.error(err);
-  }
-};
   const handleSave = () => {
     if (modal.type === "course") {
       const payload = {
@@ -476,21 +454,9 @@ const handleAvatarUpload = async (e) => {
 
                             <td className="p-3 flex items-center gap-3">
 
-                              {mentor.avatarUrl ? (
-
-                                <img
-                                  src={mentor.avatarUrl}
-                                  alt={mentor.name}
-                                  className="w-10 h-10 rounded-full object-cover"
-                                />
-
-                              ) : (
-
-                                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">
-                                  {mentor.initials}
-                                </div>
-
-                              )}
+<div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold">
+  {mentor.initials}
+</div>
 
 
                               <span className="font-medium">
@@ -763,26 +729,6 @@ const handleAvatarUpload = async (e) => {
                   }
                   className="w-full border p-2"
                 />
-
-
-             <div className="space-y-2">
-  <label className="block text-sm font-medium">Avatar</label>
-
-  <input
-    type="file"
-    accept="image/*"
-    onChange={handleAvatarUpload}
-    className="w-full border p-2"
-  />
-
-  {modal.data.avatarUrl && (
-    <img
-      src={modal.data.avatarUrl}
-      alt="Avatar Preview"
-      className="h-20 w-20 rounded-full object-cover border"
-    />
-  )}
-</div>
 
 
                 <input

@@ -1,203 +1,223 @@
 // [ADMIN] src/components/Page HomePage/ServiceContent.jsx
 
-import React, { useState, useEffect } from "react";
-import RichTextEditor from "../RichTextEditor"; // fixed: was "../common/RichTextEditor" (doesn't exist)
+import React from "react";
+import RichTextEditor from "../RichTextEditor";
 
-const ServiceContent = ({ contentData, onUpdate, disabled = false }) => {
-    const [mainHeading, setMainHeading] = useState(contentData.mainHeading || '');
-    const [mainTitle, setMainTitle] = useState(contentData.mainTitle || '');
-    const [mainDescription, setMainDescription] = useState(contentData.mainDescription || '');
-    const [subDescription, setSubDescription] = useState(contentData.subDescription || '');
-    const [sections, setSections] = useState(contentData.sections || []);
+const ServiceContent = ({
+  contentData,
+  onUpdate,
+  disabled = false,
+}) => {
+  const {
+    mainHeading = "",
+    mainTitle = "",
+    mainDescription = "",
+    subDescription = "",
+    sections = [],
+  } = contentData;
 
-    // Update parent whenever any field changes
-    useEffect(() => {
-        onUpdate({
-            mainHeading,
-            mainTitle,
-            mainDescription,
-            subDescription,
-            sections,
-        });
-    }, [
-        mainHeading,
-        mainTitle,
-        mainDescription,
-        subDescription,
-        sections,
-        onUpdate,
-    ]);
+  const updateField = (field, value) => {
+    onUpdate({
+      ...contentData,
+      [field]: value,
+    });
+  };
 
-    const handleMainHeadingChange = (e) => {
-        setMainHeading(e.target.value);
-    };
+  const addSection = () => {
+    onUpdate({
+      ...contentData,
+// [ADMIN] src/components/Page HomePage/ServiceContent.jsx
+sections: [
+  ...sections,
+  {
+    tempKey: Date.now().toString(),
+    heading: "",
+    paragraph: "",
+    points: [],
+  },
+],
+    });
+  };
 
-    const handleMainTitleChange = (e) => {
-        setMainTitle(e.target.value);
-    };
+  const updateSection = (id, field, value) => {
+    onUpdate({
+      ...contentData,
+      sections: sections.map((section) =>
+        (section.tempKey || section._id) === id
+          ? { ...section, [field]: value }
+          : section
+      ),
+    });
+  };
 
-    const addSection = () => {
-        setSections([
-            ...sections,
-            {
-                heading: '',
-                paragraph: '',
-                points: [],
-                _id: Date.now().toString(),
-            },
-        ]);
-    };
+  const removeSection = (id) => {
+    onUpdate({
+      ...contentData,
+      sections: sections.filter((section) => section._id !== id),
+    });
+  };
 
-    const updateSection = (id, field, value) => {
-        setSections(
-            sections.map((section) =>
-                section._id === id ? { ...section, [field]: value } : section
-            )
-        );
-    };
+  return (
+    <div className="space-y-6">
+      {/* Main Heading */}
+      <div>
+        <label className="block text-sm font-medium text-black mb-2">
+          Main Heading
+        </label>
 
-    const removeSection = (id) => {
-        if (sections.length > 0) {
-            setSections(sections.filter((section) => section._id !== id));
-        }
-    };
+        <input
+          type="text"
+          value={mainHeading}
+          onChange={(e) =>
+            updateField("mainHeading", e.target.value)
+          }
+          placeholder="Enter main heading"
+          className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+          disabled={disabled}
+        />
 
-    return (
-        <div className="space-y-6">
-            {/* Main Heading */}
-            <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                    Main Heading
-                </label>
-                <input
-                    type="text"
-                    value={mainHeading}
-                    onChange={handleMainHeadingChange}
-                    placeholder="Enter main heading"
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm disabled:opacity-50"
-                    disabled={disabled}
-                />
-                <div className="text-right text-xs text-gray-500 mt-1">
-                    {mainHeading.length}/200
-                </div>
-            </div>
+        <div className="text-right text-xs text-gray-500 mt-1">
+          {mainHeading.length}/200
+        </div>
+      </div>
 
-            {/* Main Title */}
-            <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                    Main Title
-                </label>
-                <input
-                    type="text"
-                    value={mainTitle}
-                    onChange={handleMainTitleChange}
-                    placeholder="Enter main title"
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm disabled:opacity-50"
-                    disabled={disabled}
-                />
-                <div className="text-right text-xs text-gray-500 mt-1">
-                    {mainTitle.length}/200
-                </div>
-            </div>
+      {/* Main Title */}
+      <div>
+        <label className="block text-sm font-medium text-black mb-2">
+          Main Title
+        </label>
 
-            {/* Main Description */}
-            <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                    Main Description
-                </label>
-                <RichTextEditor
-                    value={mainDescription}
-                    onChange={setMainDescription}
-                    disabled={disabled}
-                />
-                <div className="text-right text-xs text-gray-500 mt-1">
-                    {mainDescription.replace(/<[^>]*>/g, '').length}/1000
-                </div>
-            </div>
+        <input
+          type="text"
+          value={mainTitle}
+          onChange={(e) =>
+            updateField("mainTitle", e.target.value)
+          }
+          placeholder="Enter main title"
+          className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+          disabled={disabled}
+        />
 
-            {/* Sections */}
-            <div>
-                <div className="flex items-center justify-between mb-3">
-                    <label className="block text-sm font-medium text-black">
-                        Content Sections
-                    </label>
-                </div>
+        <div className="text-right text-xs text-gray-500 mt-1">
+          {mainTitle.length}/200
+        </div>
+      </div>
 
-                <div className="space-y-4">
-                    {sections.map((section, index) => (
-                        <div
-                            key={section._id}
-                            className="border border-gray-300 p-4 space-y-3"
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-medium text-gray-700">
-                                    Section {index + 1}
-                                </span>
-                                <button
-                                    onClick={() => removeSection(section._id)}
-                                    disabled={disabled}
-                                    className="text-red-500 hover:text-red-700 disabled:opacity-50"
-                                >
-                                    <svg
-                                        className="w-5 h-5"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M6 18L18 6M6 6l12 12"
-                                        />
-                                    </svg>
-                                </button>
-                            </div>
+      {/* Main Description */}
+      <div>
+        <label className="block text-sm font-medium text-black mb-2">
+          Main Description
+        </label>
 
-                            {/* Section Heading */}
-                            <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">
-                                    Section Heading
-                                </label>
-                                <input
-                                    type="text"
-                                    value={section.heading}
-                                    onChange={(e) =>
-                                        updateSection(section._id, 'heading', e.target.value)
-                                    }
-                                    placeholder="Enter section heading"
-                                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm disabled:opacity-50"
-                                    disabled={disabled}
-                                />
-                            </div>
+        <RichTextEditor
+          value={mainDescription}
+          onChange={(value) =>
+            updateField("mainDescription", value)
+          }
+          disabled={disabled}
+        />
 
-                            {/* Section Paragraph */}
-                            <div>
-                                <label className="block text-xs font-medium text-gray-600 mb-1">
-                                    Section Paragraph
-                                </label>
-                                <RichTextEditor
-                                    value={section.paragraph}
-                                    onChange={(value) =>
-                                        updateSection(section._id, "paragraph", value)
-                                    }
-                                    disabled={disabled}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                </div>
+        <div className="text-right text-xs text-gray-500 mt-1">
+          {mainDescription.replace(/<[^>]*>/g, "").length}/1000
+        </div>
+      </div>
+
+      {/* Sub Description */}
+      <div>
+        <label className="block text-sm font-medium text-black mb-2">
+          Sub Description
+        </label>
+
+        <RichTextEditor
+          value={subDescription}
+          onChange={(value) =>
+            updateField("subDescription", value)
+          }
+          disabled={disabled}
+        />
+      </div>
+
+      {/* Sections */}
+      <div>
+        <div className="flex justify-between items-center mb-3">
+          <label className="block text-sm font-medium text-black">
+            Content Sections
+          </label>
+
+          <button
+            type="button"
+            onClick={addSection}
+            disabled={disabled}
+            className="px-3 py-1 border border-black text-sm"
+          >
+            + Add Section
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          {sections.map((section, index) => (
+            <div
+           key={section.tempKey || section._id}
+              className="border border-gray-300 p-4 rounded"
+            >
+              <div className="flex justify-between items-center mb-3">
+                <span className="font-medium">
+                  Section {index + 1}
+                </span>
 
                 <button
-                    onClick={addSection}
-                    disabled={disabled}
-                    className="mt-3 text-sm text-black border border-black font-medium flex items-center gap-1 px-3 py-1.5 disabled:opacity-50 hover:bg-gray-50"
+                  type="button"
+                  onClick={() => removeSection(section._id)}
+                  className="text-red-500"
+                  disabled={disabled}
                 >
-                    <span className="text-lg">+</span> Add Another Section
+                  Remove
                 </button>
+              </div>
+
+              <div className="mb-3">
+                <label className="text-sm block mb-1">
+                  Heading
+                </label>
+
+                <input
+                  type="text"
+                  value={section.heading}
+                  onChange={(e) =>
+                    updateSection(
+                      section._id,
+                      "heading",
+                      e.target.value
+                    )
+                  }
+                  className="w-full border border-gray-300 px-3 py-2"
+                  disabled={disabled}
+                />
+              </div>
+
+              <div>
+                <label className="text-sm block mb-1">
+                  Paragraph
+                </label>
+
+                <RichTextEditor
+                  value={section.paragraph}
+                  onChange={(value) =>
+                    updateSection(
+                      section._id,
+                      "paragraph",
+                      value
+                    )
+                  }
+                  disabled={disabled}
+                />
+              </div>
             </div>
+          ))}
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 export default ServiceContent;

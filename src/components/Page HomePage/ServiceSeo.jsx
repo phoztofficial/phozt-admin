@@ -1,3 +1,4 @@
+// [ADMIN] src/components/Page HomePage/ServiceSeo.jsx
 import React, { useState, useEffect } from 'react';
 
 const ServiceSeo = ({ seoData, onUpdate, disabled = false }) => {
@@ -7,24 +8,29 @@ const ServiceSeo = ({ seoData, onUpdate, disabled = false }) => {
     focusedKeyword: seoData?.focusedKeyword || ''
   });
 
+  // Sync DOWN only — when the parent's seoData actually changes
+  // (e.g. loading a different service page in edit mode).
   useEffect(() => {
-    onUpdate(formData);
-  }, [formData, onUpdate]);
+    setFormData({
+      metaTitle: seoData?.metaTitle || '',
+      metaDescription: seoData?.metaDescription || '',
+      focusedKeyword: seoData?.focusedKeyword || '',
+    });
+  }, [seoData]);
 
+  // Push UP only on actual user input — never in a useEffect,
+  // so there's no way for this to re-trigger itself.
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    const updated = { ...formData, [field]: value };
+    setFormData(updated);
+    onUpdate(updated);
   };
 
   return (
     <div className="space-y-6">
       {/* Meta Title */}
       <div>
-        <label className="block text-sm font-medium text-black mb-2">
-          Meta Title
-        </label>
+        <label className="block text-sm font-medium text-black mb-2">Meta Title</label>
         <input
           type="text"
           placeholder="Enter Meta Title (max 60 characters)"
@@ -40,9 +46,7 @@ const ServiceSeo = ({ seoData, onUpdate, disabled = false }) => {
 
       {/* Meta Description */}
       <div>
-        <label className="block text-sm font-medium text-black mb-2">
-          Meta Description
-        </label>
+        <label className="block text-sm font-medium text-black mb-2">Meta Description</label>
         <textarea
           placeholder="Enter Meta Description (max 160 characters)"
           value={formData.metaDescription}
@@ -58,9 +62,7 @@ const ServiceSeo = ({ seoData, onUpdate, disabled = false }) => {
 
       {/* Focused Keyword */}
       <div>
-        <label className="block text-sm font-medium text-black mb-2">
-          Focused Keyword
-        </label>
+        <label className="block text-sm font-medium text-black mb-2">Focused Keyword</label>
         <input
           type="text"
           placeholder="Enter main keyword for SEO"

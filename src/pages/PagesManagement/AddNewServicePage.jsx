@@ -1,7 +1,7 @@
 // [ADMIN] phozt-admin/src/pages/PagesManagement/AddNewServicePage.jsx
 
-import React, { useState, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useState, useEffect, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Content from '../../components/Page HomePage/ServiceContent';
 import Seo from '../../components/Page HomePage/ServiceSeo';
 import InternalLinks from '../../components/Page HomePage/ServiceInternalLinks';
@@ -24,7 +24,6 @@ import { toast } from 'react-toastify';
 const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) => {
   const dispatch = useDispatch();
 
-  const [packages,setPackages] = useState([]);
   const { loadingAction, error, success, message, currentServicePage } = useSelector((state) => state.servicepages);
   const { cities, loading: citiesLoading } = useSelector((state) => state.cities);
   const isSubmitting = loadingAction;
@@ -76,7 +75,11 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
       description: '',
       packages: []
     },
-    packages: [], // Event Package cards (Tab 11 in schema — image 2 style cards)
+    eventPackages: {
+      sectionTitle: '',
+      description: '',
+      packages: [],
+    }, // Event Package cards (Tab 11 in schema — image 2 style cards)
   });
 
   const tabs = [
@@ -173,7 +176,11 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
             description: '',
             packages: []
           },
-          packages: currentServicePage.packages || [], // ✅ FIX: load Event Packages in edit mode
+          eventPackages: currentServicePage.eventPackages || {
+            sectionTitle: '',
+            description: '',
+            packages: currentServicePage.packages || [], // fallback for old data
+          },
         });
       }
     }
@@ -195,26 +202,6 @@ const AddNewServicePage = ({ onClose, editMode = false, servicePageId = null }) 
     }
   }, [error, success, message, dispatch, onClose]);
 
-  const addPackage = ()=>{
-
-setPackages([
- ...packages,
- {
- category:"",
- icon:"",
- title:"",
- description:"",
- eventsCount:"",
- durationRange:"",
- startingPrice:"",
- includedServices:[],
- rating:4.9,
- reviewCount:230
- }
-])
-
-}
-
   const handleInputChange = (section, field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -225,24 +212,93 @@ setPackages([
     }));
   };
 
-  const handleContentUpdate = (contentData) => {
-    setFormData(prev => ({ ...prev, content: contentData }));
-  };
+  const handleContentUpdate = useCallback((contentData) => {
+    setFormData((prev) => {
+      if (JSON.stringify(prev.content) === JSON.stringify(contentData)) {
+        return prev;
+      }
 
-  const handleSeoUpdate = (seoData) => {
+      return {
+        ...prev,
+        content: contentData,
+      };
+    });
+  }, []);
+
+  const handleSeoUpdate = useCallback((seoData) => {
     setFormData(prev => ({ ...prev, seo: seoData }));
-  };
+  }, []);
 
-  const handleInternalLinksUpdate = (internalLinksData) => {
+  const handleInternalLinksUpdate = useCallback((internalLinksData) => {
     setFormData(prev => ({ ...prev, internalLinks: internalLinksData }));
-  };
+  }, []);
 
-  const handleServicesUpdate = (servicesData) => {
+  const handleServicesUpdate = useCallback((servicesData) => {
     setFormData(prev => ({ ...prev, services: servicesData }));
+  }, []);
+
+  const handleMainVendorsUpdate = useCallback((mainVendorsData) => {
+    setFormData(prev => ({ ...prev, mainVendors: mainVendorsData }));
+  }, []);
+
+  // ---- Event Packages helpers (section title/description + package cards) ----
+
+  const handleEventPackagesFieldChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      eventPackages: {
+        ...prev.eventPackages,
+        [field]: value,
+      },
+    }));
   };
 
-  const handleMainVendorsUpdate = (mainVendorsData) => {
-    setFormData(prev => ({ ...prev, mainVendors: mainVendorsData }));
+  const addEventPackageCard = () => {
+    setFormData(prev => ({
+      ...prev,
+      eventPackages: {
+        ...prev.eventPackages,
+        packages: [
+          ...prev.eventPackages.packages,
+          {
+            category: 'CORPORATE',
+            icon: '',
+            title: '',
+            description: '',
+            eventsCount: '195+ Events',
+            durationRange: '30-90 Days',
+            startingPrice: 'From 2.5L',
+            includedServices: '',
+            rating: 4.9,
+            reviewCount: 230,
+          },
+        ],
+      },
+    }));
+  };
+
+  const updateEventPackageCard = (index, field, value) => {
+    setFormData(prev => {
+      const updated = [...prev.eventPackages.packages];
+      updated[index] = { ...updated[index], [field]: value };
+      return {
+        ...prev,
+        eventPackages: {
+          ...prev.eventPackages,
+          packages: updated,
+        },
+      };
+    });
+  };
+
+  const removeEventPackageCard = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      eventPackages: {
+        ...prev.eventPackages,
+        packages: prev.eventPackages.packages.filter((_, i) => i !== index),
+      },
+    }));
   };
 
   const handleBannerImageUpload = async (e) => {
@@ -315,12 +371,15 @@ setPackages([
       }) : []
     }));
 
-    // ✅ FIX: convert includedServices from comma-string to array before sending
-    const packagesWithArrays = formData.packages.map((pkg) => ({
+    // convert includedServices from comma-string to array before sending
+    const packagesWithArrays = formData.eventPackages.packages.map(pkg => ({
       ...pkg,
       includedServices: Array.isArray(pkg.includedServices)
         ? pkg.includedServices
-        : (pkg.includedServices || '').split(',').map((s) => s.trim()).filter(Boolean),
+        : (pkg.includedServices || "")
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean),
     }));
 
     const dataToSend = {
@@ -337,7 +396,10 @@ setPackages([
         mainTitle: formData.content.mainTitle || '',
         mainDescription: formData.content.mainDescription || '',
         subDescription: formData.content.subDescription || '',
-        sections: formData.content.sections || []
+        sections: (formData.content.sections || []).map(({ tempKey, _id, ...rest }) => {
+          const isValidObjectId = typeof _id === 'string' && /^[a-f\d]{24}$/i.test(_id);
+          return isValidObjectId ? { _id, ...rest } : rest;
+        }),
       },
       seo: formData.seo,
       internalLinks: formData.internalLinks,
@@ -348,7 +410,11 @@ setPackages([
       faqs: formData.faqs,
       ratingSchema: formData.ratingSchema,
       pricingPackages: formData.pricingPackages,
-      packages: packagesWithArrays, // ✅ FIX: include Event Packages in the saved payload
+      eventPackages: {
+        sectionTitle: formData.eventPackages.sectionTitle,
+        description: formData.eventPackages.description,
+        packages: packagesWithArrays,
+      },
     };
 
     console.log('Data being sent to server:', dataToSend);
@@ -391,14 +457,14 @@ setPackages([
   const selectedCity = activeCities.find(city => city._id === formData.basicInfo.location);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-2 sm:p-4 z-50">
       <div
-        className="bg-white shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white shadow-xl w-full max-w-4xl max-h-[95vh] sm:max-h-[90vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-xl font-semibold text-black">
+        <div className="flex items-center justify-between border-b px-4 sm:px-6 py-4">
+          <h2 className="text-lg sm:text-xl font-semibold text-black">
             {editMode ? 'Edit Service Page' : 'Add New Service Page'}
           </h2>
           {isSubmitting && (
@@ -408,12 +474,12 @@ setPackages([
 
         {/* Tabs */}
         <div className="border-b bg-white">
-          <div className="flex px-6 overflow-x-auto">
+          <div className="flex px-4 sm:px-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${activeTab === tab
+                className={`px-3 sm:px-4 py-3 text-sm font-medium whitespace-nowrap ${activeTab === tab
                   ? 'text-purple-600 border-b-2 border-purple-600'
                   : 'text-black hover:text-black'
                   }`}
@@ -425,10 +491,10 @@ setPackages([
         </div>
 
         {/* Scrollable form area — EVERY tab panel lives inside this single div */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {activeTab === 'Basic Info' && (
             <div className="space-y-6">
-              <div className="flex gap-6">
+              <div className="flex flex-col sm:flex-row gap-6">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-black mb-2">
                     Page Title (H1) <span className="text-red-500">*</span>
@@ -446,7 +512,7 @@ setPackages([
                   </div>
                 </div>
 
-                <div className="w-64">
+                <div className="w-full sm:w-64">
                   <label className="block text-sm font-medium text-black mb-2">
                     Location
                   </label>
@@ -491,8 +557,8 @@ setPackages([
                 <label className="block text-sm font-medium text-black mb-2">
                   Banner Image
                 </label>
-                <div className="flex items-center gap-4">
-                  <div className="flex-1">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div className="flex-1 w-full">
                     <input
                       type="file"
                       accept="image/*"
@@ -505,7 +571,7 @@ setPackages([
                     </p>
                   </div>
                   {formData.basicInfo.bannerImage && (
-                    <div className="relative w-24 h-16">
+                    <div className="relative w-24 h-16 flex-shrink-0">
                       <img
                         src={formData.basicInfo.bannerImage}
                         alt="Banner Preview"
@@ -532,7 +598,7 @@ setPackages([
                 </div>
               </div>
 
-              <div className="flex gap-6">
+              <div className="flex flex-col sm:flex-row gap-6">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-black mb-2">
                     Slug / URL
@@ -546,7 +612,7 @@ setPackages([
                     disabled={isSubmitting}
                   />
                   {selectedCity && formData.basicInfo.slugUrl && (
-                    <div className="text-xs text-gray-500 mt-1">
+                    <div className="text-xs text-gray-500 mt-1 break-all">
                       Service Page URL: /api/pages/service/slug/{formData.basicInfo.slugUrl}
                     </div>
                   )}
@@ -569,14 +635,14 @@ setPackages([
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 w-full">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full">
                 <label className="block text-sm font-medium text-black">
                   Status
                 </label>
                 <select
                   value={formData.basicInfo.status}
                   onChange={(e) => handleInputChange('basicInfo', 'status', e.target.value)}
-                  className="w-96 px-4 py-2 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
+                  className="w-full sm:w-96 px-4 py-2 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
                   disabled={isSubmitting}
                 >
                   <option value="Published">Published</option>
@@ -647,72 +713,84 @@ setPackages([
             />
           )}
 
-          {/* ✅ Event Packages — image-2-style stat cards, saved to ServicePage.packages */}
+          {/* Event Packages — section title/description + image-2-style stat cards, saved to ServicePage.eventPackages */}
           {activeTab === 'Event Packages' && (
             <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">Event Package Cards</h3>
+
+              {/* Event Packages Section Content */}
+              <div className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-4">
+                <h3 className="text-lg font-semibold text-black">
+                  Event Packages Section
+                </h3>
+
+                <div>
+                  <label className="block text-sm font-medium text-black mb-2">
+                    Section Title
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.eventPackages.sectionTitle}
+                    onChange={(e) => handleEventPackagesFieldChange('sectionTitle', e.target.value)}
+                    placeholder="Find the Perfect Event Planning Solution"
+                    className="w-full px-4 py-2 border border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-black mb-2">
+                    Section Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formData.eventPackages.description}
+                    onChange={(e) => handleEventPackagesFieldChange('description', e.target.value)}
+                    placeholder="Whether you're planning a wedding, birthday celebration, corporate conference..."
+                    className="w-full px-4 py-2 border border-black text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    disabled={isSubmitting}
+                  />
+                </div>
+              </div>
+
+              {/* Event Package Cards */}
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <h3 className="text-lg font-semibold text-black">
+                  Event Package Cards
+                </h3>
+
                 <button
                   type="button"
-                  onClick={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      packages: [
-                        ...prev.packages,
-                        {
-                          category: 'CORPORATE',
-                          icon: '',
-                          title: '',
-                          description: '',
-                          eventsCount: '195+ Events',
-                          durationRange: '30-90 Days',
-                          startingPrice: 'From 2.5L',
-                          includedServices: '',
-                          rating: 4.9,
-                          reviewCount: 230,
-                        },
-                      ],
-                    }))
-                  }
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
+                  onClick={addEventPackageCard}
+                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800 w-full sm:w-auto"
                   disabled={isSubmitting}
                 >
                   + Add Package Card
                 </button>
               </div>
 
-              {formData.packages.length === 0 && (
+              {formData.eventPackages.packages.length === 0 && (
                 <p className="text-sm text-gray-500">No package cards added yet.</p>
               )}
 
-              {formData.packages.map((pkg, index) => (
-                <div key={index} className="border border-gray-300 rounded-xl p-5 space-y-4 relative">
+              {formData.eventPackages.packages.map((pkg, index) => (
+                <div key={index} className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-4 relative">
                   <button
                     type="button"
-                    onClick={() =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        packages: prev.packages.filter((_, i) => i !== index),
-                      }))
-                    }
+                    onClick={() => removeEventPackageCard(index)}
                     className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
                     disabled={isSubmitting}
                   >
                     Remove
                   </button>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium mb-1">Category Badge</label>
                       <input
                         type="text"
                         placeholder="CORPORATE or WEDDING"
                         value={pkg.category}
-                        onChange={(e) => {
-                          const updated = [...formData.packages];
-                          updated[index] = { ...updated[index], category: e.target.value };
-                          setFormData((prev) => ({ ...prev, packages: updated }));
-                        }}
+                        onChange={(e) => updateEventPackageCard(index, 'category', e.target.value)}
                         className="w-full px-3 py-2 border border-black text-sm"
                         disabled={isSubmitting}
                       />
@@ -724,11 +802,7 @@ setPackages([
                         type="text"
                         placeholder="e.g. Product Launch Events"
                         value={pkg.title}
-                        onChange={(e) => {
-                          const updated = [...formData.packages];
-                          updated[index] = { ...updated[index], title: e.target.value };
-                          setFormData((prev) => ({ ...prev, packages: updated }));
-                        }}
+                        onChange={(e) => updateEventPackageCard(index, 'title', e.target.value)}
                         className="w-full px-3 py-2 border border-black text-sm"
                         disabled={isSubmitting}
                       />
@@ -739,27 +813,19 @@ setPackages([
                     <label className="block text-sm font-medium mb-1">Description</label>
                     <textarea
                       value={pkg.description}
-                      onChange={(e) => {
-                        const updated = [...formData.packages];
-                        updated[index] = { ...updated[index], description: e.target.value };
-                        setFormData((prev) => ({ ...prev, packages: updated }));
-                      }}
+                      onChange={(e) => updateEventPackageCard(index, 'description', e.target.value)}
                       rows={2}
                       className="w-full px-3 py-2 border border-black text-sm resize-none"
                       disabled={isSubmitting}
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input
                       type="text"
                       placeholder="195+ Events"
                       value={pkg.eventsCount}
-                      onChange={(e) => {
-                        const updated = [...formData.packages];
-                        updated[index] = { ...updated[index], eventsCount: e.target.value };
-                        setFormData((prev) => ({ ...prev, packages: updated }));
-                      }}
+                      onChange={(e) => updateEventPackageCard(index, 'eventsCount', e.target.value)}
                       className="border border-black p-2 text-sm"
                       disabled={isSubmitting}
                     />
@@ -767,11 +833,7 @@ setPackages([
                       type="text"
                       placeholder="30-90 Days"
                       value={pkg.durationRange}
-                      onChange={(e) => {
-                        const updated = [...formData.packages];
-                        updated[index] = { ...updated[index], durationRange: e.target.value };
-                        setFormData((prev) => ({ ...prev, packages: updated }));
-                      }}
+                      onChange={(e) => updateEventPackageCard(index, 'durationRange', e.target.value)}
                       className="border border-black p-2 text-sm"
                       disabled={isSubmitting}
                     />
@@ -779,11 +841,7 @@ setPackages([
                       type="text"
                       placeholder="From 2.5L"
                       value={pkg.startingPrice}
-                      onChange={(e) => {
-                        const updated = [...formData.packages];
-                        updated[index] = { ...updated[index], startingPrice: e.target.value };
-                        setFormData((prev) => ({ ...prev, packages: updated }));
-                      }}
+                      onChange={(e) => updateEventPackageCard(index, 'startingPrice', e.target.value)}
                       className="border border-black p-2 text-sm"
                       disabled={isSubmitting}
                     />
@@ -801,17 +859,13 @@ setPackages([
                           ? pkg.includedServices.join(', ')
                           : pkg.includedServices
                       }
-                      onChange={(e) => {
-                        const updated = [...formData.packages];
-                        updated[index] = { ...updated[index], includedServices: e.target.value };
-                        setFormData((prev) => ({ ...prev, packages: updated }));
-                      }}
+                      onChange={(e) => updateEventPackageCard(index, 'includedServices', e.target.value)}
                       className="w-full px-3 py-2 border border-black text-sm"
                       disabled={isSubmitting}
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium mb-1">Rating</label>
                       <input
@@ -820,11 +874,7 @@ setPackages([
                         min="1"
                         max="5"
                         value={pkg.rating}
-                        onChange={(e) => {
-                          const updated = [...formData.packages];
-                          updated[index] = { ...updated[index], rating: parseFloat(e.target.value) };
-                          setFormData((prev) => ({ ...prev, packages: updated }));
-                        }}
+                        onChange={(e) => updateEventPackageCard(index, 'rating', parseFloat(e.target.value))}
                         className="w-full px-3 py-2 border border-black text-sm"
                         disabled={isSubmitting}
                       />
@@ -835,11 +885,7 @@ setPackages([
                         type="number"
                         min="0"
                         value={pkg.reviewCount}
-                        onChange={(e) => {
-                          const updated = [...formData.packages];
-                          updated[index] = { ...updated[index], reviewCount: parseInt(e.target.value) || 0 };
-                          setFormData((prev) => ({ ...prev, packages: updated }));
-                        }}
+                        onChange={(e) => updateEventPackageCard(index, 'reviewCount', parseInt(e.target.value) || 0)}
                         className="w-full px-3 py-2 border border-black text-sm"
                         disabled={isSubmitting}
                       />
@@ -897,7 +943,7 @@ setPackages([
         </div>
 
         {/* Footer */}
-        <div className="border-t px-6 py-4 flex justify-end gap-3">
+        <div className="border-t px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-end gap-3">
           <button
             onClick={handleCancel}
             disabled={isSubmitting}
@@ -908,7 +954,7 @@ setPackages([
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="px-6 py-2.5 bg-gray-900 text-white font-medium hover:bg-gray-800 text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-2.5 bg-gray-900 text-white font-medium hover:bg-gray-800 text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

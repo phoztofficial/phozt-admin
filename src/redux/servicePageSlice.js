@@ -92,6 +92,12 @@ export const createServicePage = createAsyncThunk(
 export const updateServicePage = createAsyncThunk(
   'servicepages/updateServicePage',
   async ({ servicePageId, servicePageData }, { rejectWithValue }) => {
+console.log(
+  "UPDATE SERVICE PAGE DATA",
+  servicePageData
+);
+
+
     try {
       const response = await apiUpdateServicePage(servicePageId, servicePageData);
       return response.data;

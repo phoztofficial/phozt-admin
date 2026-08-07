@@ -69,4 +69,4 @@ const EventPlanning = () => {
   );
 };
 
-export default EventPlanning;
+export default EventPlanning; 

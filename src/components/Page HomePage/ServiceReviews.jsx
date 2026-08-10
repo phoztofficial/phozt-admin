@@ -19,6 +19,23 @@ const ServiceReviews = ({ reviewsData, onUpdate, disabled }) => {
     reviewerContent: ''
   });
 
+  // =========================================================
+  // DISPLAY LOCATION OPTIONS
+  //
+  // Single source of truth for the dropdown, badge colors, and
+  // badge labels so "Subservice Page" (or any future location)
+  // only has to be added here once.
+  // =========================================================
+  const LOCATION_OPTIONS = [
+    { value: 'home', label: 'Home Page', badgeClass: 'bg-blue-100 text-blue-800', shortLabel: 'Home' },
+    { value: 'service', label: 'Service Page', badgeClass: 'bg-green-100 text-green-800', shortLabel: 'Service' },
+    { value: 'city', label: 'City Page', badgeClass: 'bg-purple-100 text-purple-800', shortLabel: 'City' },
+    { value: 'subservice', label: 'Subservice Page', badgeClass: 'bg-amber-100 text-amber-800', shortLabel: 'Subservice' },
+  ];
+
+  const getLocationMeta = (value) =>
+    LOCATION_OPTIONS.find((opt) => opt.value === value) || LOCATION_OPTIONS[0];
+
   const validateForm = () => {
     const newErrors = {};
     
@@ -208,6 +225,8 @@ const ServiceReviews = ({ reviewsData, onUpdate, disabled }) => {
 
   // Review Preview Component
   const ReviewPreview = ({ review }) => {
+    const locationMeta = getLocationMeta(review.pageLocation);
+
     return (
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
         <div className="flex justify-between items-start mb-2">
@@ -218,13 +237,8 @@ const ServiceReviews = ({ reviewsData, onUpdate, disabled }) => {
               <span className="text-sm text-gray-500">({review.rating}.0)</span>
             </div>
           </div>
-          <span className={`text-xs px-2 py-1 rounded-full ${
-            review.pageLocation === 'home' ? 'bg-blue-100 text-blue-800' :
-            review.pageLocation === 'service' ? 'bg-green-100 text-green-800' :
-            'bg-purple-100 text-purple-800'
-          }`}>
-            {review.pageLocation === 'home' ? 'Home Page' :
-             review.pageLocation === 'service' ? 'Service Page' : 'City Page'}
+          <span className={`text-xs px-2 py-1 rounded-full ${locationMeta.badgeClass}`}>
+            {locationMeta.label}
           </span>
         </div>
         <p className="text-gray-600 text-sm mt-2">{review.reviewerContent}</p>
@@ -331,9 +345,11 @@ const ServiceReviews = ({ reviewsData, onUpdate, disabled }) => {
                 disabled={disabled}
                 className="w-full px-4 py-2.5 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm rounded disabled:bg-gray-50 disabled:cursor-not-allowed bg-white"
               >
-                <option value="home">Home Page</option>
-                <option value="service">Service Page</option>
-                <option value="city">City Page</option>
+                {LOCATION_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
               </select>
               <p className="text-xs text-gray-500 mt-1">
                 Select where this review should be displayed
@@ -478,91 +494,90 @@ const ServiceReviews = ({ reviewsData, onUpdate, disabled }) => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {reviewsData.map((review, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">
-                        {review.reviewerName}
-                      </div>
-                      <div className="text-xs text-gray-500 truncate max-w-xs">
-                        {review.reviewerContent.substring(0, 50)}...
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <StarRating rating={review.rating} size="text-base" />
-                        <span className="ml-2 text-sm text-gray-600">
-                          ({review.rating}.0)
+                {reviewsData.map((review, index) => {
+                  const locationMeta = getLocationMeta(review.pageLocation);
+
+                  return (
+                    <tr key={index} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">
+                          {review.reviewerName}
+                        </div>
+                        <div className="text-xs text-gray-500 truncate max-w-xs">
+                          {review.reviewerContent.substring(0, 50)}...
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="flex items-center">
+                          <StarRating rating={review.rating} size="text-base" />
+                          <span className="ml-2 text-sm text-gray-600">
+                            ({review.rating}.0)
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${locationMeta.badgeClass}`}>
+                          {locationMeta.shortLabel}
                         </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        review.pageLocation === 'home' ? 'bg-blue-100 text-blue-800' :
-                        review.pageLocation === 'service' ? 'bg-green-100 text-green-800' :
-                        'bg-purple-100 text-purple-800'
-                      }`}>
-                        {review.pageLocation === 'home' ? 'Home' :
-                         review.pageLocation === 'service' ? 'Service' : 'City'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleDisplay(index)}
-                        disabled={disabled}
-                        className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
-                          review.display 
-                            ? 'bg-green-100 text-green-800 hover:bg-green-200' 
-                            : 'bg-red-100 text-red-800 hover:bg-red-200'
-                        } transition-colors disabled:opacity-50`}
-                      >
-                        {review.display ? 'Displayed' : 'Hidden'}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          // Show modal preview
-                          setFormData({
-                            reviewerName: review.reviewerName,
-                            reviewerContent: review.reviewerContent,
-                            rating: review.rating || 5,
-                            pageLocation: review.pageLocation || 'home',
-                            display: review.display !== undefined ? review.display : true
-                          });
-                          setActiveForm('preview');
-                        }}
-                        disabled={disabled}
-                        className="text-sm text-purple-600 hover:text-purple-900 disabled:opacity-50"
-                      >
-                        View Full
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center gap-2">
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => handleEditReview(index)}
+                          onClick={() => handleToggleDisplay(index)}
                           disabled={disabled}
-                          className="text-blue-600 hover:text-blue-900 disabled:opacity-50"
+                          className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
+                            review.display 
+                              ? 'bg-green-100 text-green-800 hover:bg-green-200' 
+                              : 'bg-red-100 text-red-800 hover:bg-red-200'
+                          } transition-colors disabled:opacity-50`}
                         >
-                          Edit
+                          {review.display ? 'Displayed' : 'Hidden'}
                         </button>
-                        <span className="text-gray-300">|</span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => handleDeleteReview(index)}
+                          onClick={() => {
+                            // Show modal preview
+                            setFormData({
+                              reviewerName: review.reviewerName,
+                              reviewerContent: review.reviewerContent,
+                              rating: review.rating || 5,
+                              pageLocation: review.pageLocation || 'home',
+                              display: review.display !== undefined ? review.display : true
+                            });
+                            setActiveForm('preview');
+                          }}
                           disabled={disabled}
-                          className="text-red-600 hover:text-red-900 disabled:opacity-50"
+                          className="text-sm text-purple-600 hover:text-purple-900 disabled:opacity-50"
                         >
-                          Delete
+                          View Full
                         </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleEditReview(index)}
+                            disabled={disabled}
+                            className="text-blue-600 hover:text-blue-900 disabled:opacity-50"
+                          >
+                            Edit
+                          </button>
+                          <span className="text-gray-300">|</span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteReview(index)}
+                            disabled={disabled}
+                            className="text-red-600 hover:text-red-900 disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

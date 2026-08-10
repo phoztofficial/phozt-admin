@@ -412,35 +412,39 @@ const AddNewServicePage = ({
     dispatch,
   ]);
 
-  // =========================================================
-  // SUCCESS / ERROR
-  // =========================================================
+// =========================================================
+// SUCCESS / ERROR
+// =========================================================
 
-  useEffect(() => {
-    if (error) {
-      toast.error(error);
+useEffect(() => {
+  if (error) {
+    toast.error(error);
+    dispatch(clearServicePagesError());
+  }
+}, [error, dispatch]);
 
-      dispatch(clearServicePagesError());
-    }
+useEffect(() => {
+  if (!success || !message) {
+    return;
+  }
 
-    if (success && message) {
-      toast.success(message);
+  toast.success(message);
 
-      dispatch(clearServicePagesSuccess());
+  dispatch(clearServicePagesSuccess());
 
-      if (onClose) {
-        setTimeout(() => {
-          onClose();
-        }, 1000);
-      }
-    }
-  }, [
-    error,
-    success,
-    message,
-    dispatch,
-    onClose,
-  ]);
+  if (onClose) {
+    const timer = setTimeout(() => {
+      onClose();
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }
+}, [
+  success,
+  message,
+  dispatch,
+  onClose,
+]);
 
   // =========================================================
   // GENERIC INPUT HANDLER

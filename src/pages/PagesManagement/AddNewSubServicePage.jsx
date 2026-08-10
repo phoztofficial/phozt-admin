@@ -1,8 +1,24 @@
-// [ADMIN] phozt-admin/src/pages/PagesManagement/AddNewSubServicePage.jsx
+// [ADMIN]
+// phozt-admin/src/pages/PagesManagement/AddNewSubServicePage.jsx
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+
+// =========================================================
+// SAME SHARED COMPONENTS USED BY AddNewServicePage.jsx
+// (re-used here so Sub Service pages are edited/rendered with
+// the exact same design, fields and data-shape as Service pages)
+// =========================================================
+import Content from "../../components/Page HomePage/ServiceContent";
+import Seo from "../../components/Page HomePage/ServiceSeo";
+import InternalLinks from "../../components/Page HomePage/ServiceInternalLinks";
+import MainVendors from "../../components/Page HomePage/MainVendor";
+import Reviews from "../../components/Page HomePage/ServiceReviews";
+import Faqs from "../../components/Page HomePage/Faqs";
+import RatingSchema from "../../components/Page HomePage/RatingSchema";
+import ServicePricingPackages from "../../components/Page HomePage/ServicePricingPackages";
+
 import {
   createSubService,
   updateSubService,
@@ -16,12 +32,12 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }) => {
   const dispatch = useDispatch();
 
-const {
-  subServices = [],
-  loading,
-  error,
-  success,
-} = useSelector((state) => state.subServices || {});
+  const {
+    subServices = [],
+    loading,
+    error,
+    success,
+  } = useSelector((state) => state.subServices || {});
 
   const isSubmitting = loading;
 
@@ -33,89 +49,116 @@ const {
   // ACTIVE TAB
   // =========================================================
 
+  // NOTE: "Event Packages" and "Services" tabs from the Service
+  // Page form are intentionally NOT included here — everything
+  // else mirrors AddNewServicePage.jsx's tabs/design 1:1.
+  // "Gallery" is kept because it is unique to Sub Service pages.
   const [activeTab, setActiveTab] = useState("Basic Info");
 
-  // NOTE: "Basic Info" is Title + Description only.
-  // "Page Settings" now holds ONLY the detail-page setup fields
-  // (slug, status, H1 description, banner image, active toggle).
-  // The card fields (category, event count, duration, price, rating,
-  // button, card image) are no longer editable from this form — the
-  // card already exists (see the storefront card UI) — but they're
-  // still kept in formData/state below so saving never wipes them.
   const tabs = [
     "Basic Info",
-    "Page Settings",
     "Content",
     "Gallery",
     "SEO",
     "Internal Links",
-    "Pricing Packages",
+    "Main Vendors",
     "Reviews",
+    "Pricing Packages",
     "FAQs",
     "Rating Schema",
+    "Top Searches",
   ];
 
   // =========================================================
   // FORM DATA
   // =========================================================
 
-  const [formData, setFormData] = useState({
-    // card fields — kept in state (not rendered) so submit doesn't blank them
-    title: existing?.title || "",
-    category: existing?.category || "GENERAL",
-    description: existing?.description || "",
-    eventCount: existing?.eventCount || "",
-    duration: existing?.duration || "",
-    startingPrice: existing?.startingPrice || "",
-    includedServices: (existing?.includedServices || []).join(", "),
-    ratingValue: existing?.rating?.value ?? "",
-    ratingReviews: existing?.rating?.reviews ?? "",
-    buttonTitle: existing?.buttonTitle || "Explore Packages",
-    buttonUrl: existing?.buttonUrl || "",
-    active: existing?.active ?? true,
+  // Card fields (category, eventCount, duration, startingPrice,
+  // includedServices, rating, buttonTitle, buttonUrl, image) are
+  // kept in state — not rendered anywhere in this form — purely so
+  // submitting never blanks out the existing card. The card itself
+  // is managed elsewhere (storefront card UI).
+  const buildFormData = (src) => ({
+    title: src?.title || "",
+    category: src?.category || "GENERAL",
+    description: src?.description || "",
+    eventCount: src?.eventCount || "",
+    duration: src?.duration || "",
+    startingPrice: src?.startingPrice || "",
+    includedServices: (src?.includedServices || []).join(", "),
+    ratingValue: src?.rating?.value ?? "",
+    ratingReviews: src?.rating?.reviews ?? "",
+    buttonTitle: src?.buttonTitle || "Explore Packages",
+    buttonUrl: src?.buttonUrl || "",
+    active: src?.active ?? true,
 
     // card image — kept in state (not rendered) so submit doesn't blank it
-    image: existing?.image || "",
+    image: src?.image || "",
     imageFile: null,
 
-    // detail-page fields (rendered in Page Settings)
     basicInfo: {
-      slugUrl: existing?.basicInfo?.slugUrl || "",
-      h1Description: existing?.basicInfo?.h1Description || "",
-      status: existing?.basicInfo?.status || "Draft",
-      bannerImage: existing?.basicInfo?.bannerImage || "",
+      slugUrl: src?.basicInfo?.slugUrl || "",
+      h1Description: src?.basicInfo?.h1Description || "",
+      status: src?.basicInfo?.status || "Draft",
+      bannerImage: src?.basicInfo?.bannerImage || "",
       bannerImageFile: null,
     },
 
     content: {
-      mainHeading: existing?.content?.mainHeading || "",
-      mainTitle: existing?.content?.mainTitle || "",
-      mainDescription: existing?.content?.mainDescription || "",
-      subDescription: existing?.content?.subDescription || "",
-      sections: existing?.content?.sections || [],
+      mainHeading: src?.content?.mainHeading || "",
+      mainTitle: src?.content?.mainTitle || "",
+      mainDescription: src?.content?.mainDescription || "",
+      subDescription: src?.content?.subDescription || "",
+      sections: src?.content?.sections || [],
     },
 
-    seo: {
-      metaTitle: existing?.seo?.metaTitle || "",
-      metaDescription: existing?.seo?.metaDescription || "",
-      focusedKeyword: existing?.seo?.focusedKeyword || "",
+    seo: src?.seo || {
+      metaTitle: "",
+      metaDescription: "",
+      focusedKeyword: "",
     },
 
-    internalLinks: {
-      linkPairs: existing?.internalLinks?.linkPairs || [],
+    // Same shape as AddNewServicePage.jsx's internalLinks
+    // (blockName + urls + linkBlocks) so the shared
+    // <InternalLinks /> component behaves identically here.
+    internalLinks: src?.internalLinks || {
+      blockName: "",
+      urls: [],
+      linkBlocks: [],
     },
 
-    pricingPackages: {
-      sectionTitle: existing?.pricingPackages?.sectionTitle || "",
-      description: existing?.pricingPackages?.description || "",
-      packages: existing?.pricingPackages?.packages || [],
-    },
+    // Same shape as AddNewServicePage.jsx's mainVendors
+    // (otherVendors on the saved record).
+    mainVendors:
+      src?.otherVendors?.map((section) => ({
+        title: section.title || "",
+        selectedService: section.selectedService || "",
+        searchQuery: section.searchQuery || "",
+        isMain: section.isMain || false,
+        vendors:
+          section.vendors?.map((vendor) => ({
+            studioName: vendor.studioName || "",
+            studioDescription: vendor.studioDescription || "",
+            eventLocation: vendor.eventLocation || "",
+            rating: vendor.rating || "",
+            pricing: vendor.pricing || "",
+            area: vendor.area || "",
+            vendorSlug: vendor.vendorSlug || "",
+            services: Array.isArray(vendor.services) ? vendor.services : [],
+            portfolioImages: vendor.portfolioImages || [],
+            selected: vendor.selected || false,
+            isPremium: vendor.isPremium || false,
+            registeredVendor: vendor.registeredVendor || "",
+          })) || [],
+      })) || [],
 
-    detailReviews: existing?.detailReviews || [],
+    reviews: src?.reviews || [],
 
-    faqs: existing?.faqs || [],
+    topSearches: src?.topSearches || [],
 
-    ratingSchema: existing?.ratingSchema || {
+    faqs: src?.faqs || [],
+
+    ratingSchema: src?.ratingSchema || {
       enabled: true,
       schemaType: "Service",
       itemName: "",
@@ -125,7 +168,15 @@ const {
       bestRating: 5,
       worstRating: 1,
     },
+
+    pricingPackages: src?.pricingPackages || {
+      sectionTitle: "",
+      description: "",
+      packages: [],
+    },
   });
+
+  const [formData, setFormData] = useState(buildFormData(existing));
 
   // Gallery — kept separate since it mixes existing URLs + new File objects
   const [galleryItems, setGalleryItems] = useState(
@@ -182,70 +233,7 @@ const {
   useEffect(() => {
     if (!editMode || !existing) return;
 
-    setFormData({
-      title: existing?.title || "",
-      category: existing?.category || "GENERAL",
-      description: existing?.description || "",
-      eventCount: existing?.eventCount || "",
-      duration: existing?.duration || "",
-      startingPrice: existing?.startingPrice || "",
-      includedServices: (existing?.includedServices || []).join(", "),
-      ratingValue: existing?.rating?.value ?? "",
-      ratingReviews: existing?.rating?.reviews ?? "",
-      buttonTitle: existing?.buttonTitle || "Explore Packages",
-      buttonUrl: existing?.buttonUrl || "",
-      active: existing?.active ?? true,
-
-      image: existing?.image || "",
-      imageFile: null,
-
-      basicInfo: {
-        slugUrl: existing?.basicInfo?.slugUrl || "",
-        h1Description: existing?.basicInfo?.h1Description || "",
-        status: existing?.basicInfo?.status || "Draft",
-        bannerImage: existing?.basicInfo?.bannerImage || "",
-        bannerImageFile: null,
-      },
-
-      content: {
-        mainHeading: existing?.content?.mainHeading || "",
-        mainTitle: existing?.content?.mainTitle || "",
-        mainDescription: existing?.content?.mainDescription || "",
-        subDescription: existing?.content?.subDescription || "",
-        sections: existing?.content?.sections || [],
-      },
-
-      seo: {
-        metaTitle: existing?.seo?.metaTitle || "",
-        metaDescription: existing?.seo?.metaDescription || "",
-        focusedKeyword: existing?.seo?.focusedKeyword || "",
-      },
-
-      internalLinks: {
-        linkPairs: existing?.internalLinks?.linkPairs || [],
-      },
-
-      pricingPackages: {
-        sectionTitle: existing?.pricingPackages?.sectionTitle || "",
-        description: existing?.pricingPackages?.description || "",
-        packages: existing?.pricingPackages?.packages || [],
-      },
-
-      detailReviews: existing?.detailReviews || [],
-
-      faqs: existing?.faqs || [],
-
-      ratingSchema: existing?.ratingSchema || {
-        enabled: true,
-        schemaType: "Service",
-        itemName: "",
-        description: "",
-        ratingValue: "",
-        reviewCount: "",
-        bestRating: 5,
-        worstRating: 1,
-      },
-    });
+    setFormData(buildFormData(existing));
 
     setGalleryItems(
       (existing?.gallery?.images || []).map((img, i) => ({
@@ -261,40 +249,55 @@ const {
   }, [existing]);
 
   // =========================================================
-  // GENERIC HANDLERS
+  // GENERIC INPUT HANDLER (same pattern as AddNewServicePage.jsx)
   // =========================================================
 
-  const setField = (field, value) =>
-    setFormData((prev) => ({ ...prev, [field]: value }));
-
-  const setNested = (section, field, value) =>
+  const handleInputChange = (section, field, value) => {
     setFormData((prev) => ({
       ...prev,
       [section]: { ...prev[section], [field]: value },
     }));
-
-  // =========================================================
-  // CARD IMAGE (handler kept — no longer wired to a visible input,
-  // but harmless to leave in place in case you re-add it later)
-  // =========================================================
-
-  const handleImageUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!VALID_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Please upload a valid image file (JPEG, PNG, GIF, WEBP)");
-      return;
-    }
-    if (file.size > MAX_IMAGE_SIZE) {
-      toast.error("Image size should be less than 5MB");
-      return;
-    }
-    setFormData((prev) => ({
-      ...prev,
-      image: URL.createObjectURL(file),
-      imageFile: file,
-    }));
   };
+
+  const setField = (field, value) =>
+    setFormData((prev) => ({ ...prev, [field]: value }));
+
+  // =========================================================
+  // CONTENT
+  // =========================================================
+
+  const handleContentUpdate = useCallback((contentData) => {
+    setFormData((prev) => {
+      if (JSON.stringify(prev.content) === JSON.stringify(contentData)) {
+        return prev;
+      }
+      return { ...prev, content: contentData };
+    });
+  }, []);
+
+  // =========================================================
+  // SEO
+  // =========================================================
+
+  const handleSeoUpdate = useCallback((seoData) => {
+    setFormData((prev) => ({ ...prev, seo: seoData }));
+  }, []);
+
+  // =========================================================
+  // INTERNAL LINKS
+  // =========================================================
+
+  const handleInternalLinksUpdate = useCallback((internalLinksData) => {
+    setFormData((prev) => ({ ...prev, internalLinks: internalLinksData }));
+  }, []);
+
+  // =========================================================
+  // MAIN VENDORS
+  // =========================================================
+
+  const handleMainVendorsUpdate = useCallback((mainVendorsData) => {
+    setFormData((prev) => ({ ...prev, mainVendors: mainVendorsData }));
+  }, []);
 
   // =========================================================
   // BANNER IMAGE (detail page)
@@ -303,22 +306,34 @@ const {
   const handleBannerUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     if (!VALID_IMAGE_TYPES.includes(file.type)) {
       toast.error("Please upload a valid image file (JPEG, PNG, GIF, WEBP)");
       return;
     }
+
     if (file.size > MAX_IMAGE_SIZE) {
       toast.error("Image size should be less than 5MB");
       return;
     }
-    setFormData((prev) => ({
-      ...prev,
-      basicInfo: {
-        ...prev.basicInfo,
-        bannerImage: URL.createObjectURL(file),
-        bannerImageFile: file,
-      },
-    }));
+
+    try {
+      const previewUrl = URL.createObjectURL(file);
+
+      setFormData((prev) => ({
+        ...prev,
+        basicInfo: {
+          ...prev.basicInfo,
+          bannerImage: previewUrl,
+          bannerImageFile: file,
+        },
+      }));
+
+      toast.success("Banner image ready for upload");
+    } catch (uploadError) {
+      toast.error("Failed to process banner image");
+      console.error("Banner upload error:", uploadError);
+    }
   };
 
   // =========================================================
@@ -359,165 +374,12 @@ const {
   };
 
   // =========================================================
-  // CONTENT SECTIONS
-  // =========================================================
-
-  const addContentSection = () => {
-    setNested("content", "sections", [
-      ...formData.content.sections,
-      { heading: "", paragraph: "", points: [] },
-    ]);
-  };
-
-  const updateContentSection = (index, field, value) => {
-    const updated = [...formData.content.sections];
-    updated[index] = { ...updated[index], [field]: value };
-    setNested("content", "sections", updated);
-  };
-
-  const removeContentSection = (index) => {
-    setNested(
-      "content",
-      "sections",
-      formData.content.sections.filter((_, i) => i !== index)
-    );
-  };
-
-  // =========================================================
-  // INTERNAL LINKS
-  // =========================================================
-
-  const addLinkPair = () => {
-    setNested("internalLinks", "linkPairs", [
-      ...formData.internalLinks.linkPairs,
-      { blockName: "", linkUrl: "" },
-    ]);
-  };
-
-  const updateLinkPair = (index, field, value) => {
-    const updated = [...formData.internalLinks.linkPairs];
-    updated[index] = { ...updated[index], [field]: value };
-    setNested("internalLinks", "linkPairs", updated);
-  };
-
-  const removeLinkPair = (index) => {
-    setNested(
-      "internalLinks",
-      "linkPairs",
-      formData.internalLinks.linkPairs.filter((_, i) => i !== index)
-    );
-  };
-
-  // =========================================================
-  // PRICING PACKAGES
-  // =========================================================
-
-  const addPricingPackage = () => {
-    setNested("pricingPackages", "packages", [
-      ...formData.pricingPackages.packages,
-      { title: "", subtitle: "", priceRange: "", buttonText: "BOOK NOW", rows: [] },
-    ]);
-  };
-
-  const updatePricingPackage = (index, field, value) => {
-    const updated = [...formData.pricingPackages.packages];
-    updated[index] = { ...updated[index], [field]: value };
-    setNested("pricingPackages", "packages", updated);
-  };
-
-  const removePricingPackage = (index) => {
-    setNested(
-      "pricingPackages",
-      "packages",
-      formData.pricingPackages.packages.filter((_, i) => i !== index)
-    );
-  };
-
-  const addPricingRow = (pkgIndex) => {
-    const updated = [...formData.pricingPackages.packages];
-    updated[pkgIndex] = {
-      ...updated[pkgIndex],
-      rows: [...(updated[pkgIndex].rows || []), { label: "", values: [] }],
-    };
-    setNested("pricingPackages", "packages", updated);
-  };
-
-  const updatePricingRow = (pkgIndex, rowIndex, field, value) => {
-    const updated = [...formData.pricingPackages.packages];
-    const rows = [...(updated[pkgIndex].rows || [])];
-    if (field === "values") {
-      rows[rowIndex] = {
-        ...rows[rowIndex],
-        values: value.split(",").map((v) => v.trim()).filter(Boolean),
-      };
-    } else {
-      rows[rowIndex] = { ...rows[rowIndex], [field]: value };
-    }
-    updated[pkgIndex] = { ...updated[pkgIndex], rows };
-    setNested("pricingPackages", "packages", updated);
-  };
-
-  const removePricingRow = (pkgIndex, rowIndex) => {
-    const updated = [...formData.pricingPackages.packages];
-    updated[pkgIndex] = {
-      ...updated[pkgIndex],
-      rows: updated[pkgIndex].rows.filter((_, i) => i !== rowIndex),
-    };
-    setNested("pricingPackages", "packages", updated);
-  };
-
-  // =========================================================
-  // REVIEWS
-  // =========================================================
-
-  const addReview = () => {
-    setField("detailReviews", [
-      ...formData.detailReviews,
-      { reviewerName: "", reviewerContent: "", rating: 5, display: true },
-    ]);
-  };
-
-  const updateReview = (index, field, value) => {
-    const updated = [...formData.detailReviews];
-    updated[index] = { ...updated[index], [field]: value };
-    setField("detailReviews", updated);
-  };
-
-  const removeReview = (index) => {
-    setField(
-      "detailReviews",
-      formData.detailReviews.filter((_, i) => i !== index)
-    );
-  };
-
-  // =========================================================
-  // FAQS
-  // =========================================================
-
-  const addFaq = () => {
-    setField("faqs", [
-      ...formData.faqs,
-      { question: "", answer: "", display: true, sortOrder: formData.faqs.length },
-    ]);
-  };
-
-  const updateFaq = (index, field, value) => {
-    const updated = [...formData.faqs];
-    updated[index] = { ...updated[index], [field]: value };
-    setField("faqs", updated);
-  };
-
-  const removeFaq = (index) => {
-    setField("faqs", formData.faqs.filter((_, i) => i !== index));
-  };
-
-  // =========================================================
   // SUBMIT
   // =========================================================
 
   const handleSubmit = () => {
     if (!formData.title.trim()) {
-      toast.error("Title is required");
+      toast.error("Page title is required");
       setActiveTab("Basic Info");
       return;
     }
@@ -527,6 +389,54 @@ const {
       .map((img) => ({ url: img.url, caption: img.caption }));
 
     const newGalleryFiles = galleryItems.filter((img) => img.file);
+
+    // =======================================================
+    // MAIN VENDORS (same normalization as AddNewServicePage.jsx)
+    // =======================================================
+
+    const otherVendorsWithoutFiles = formData.mainVendors.map((section) => ({
+      title: section.title || "",
+      selectedService: section.selectedService || "",
+      searchQuery: section.searchQuery || "",
+      isMain: section.isMain || false,
+      vendors: Array.isArray(section.vendors)
+        ? section.vendors.map((vendor) => {
+            const existingUrls = (vendor.portfolioImages || []).filter(
+              (img) =>
+                typeof img === "string" &&
+                (img.startsWith("http") || img.startsWith("data:"))
+            );
+
+            return {
+              studioName: vendor.studioName || "",
+              studioDescription: vendor.studioDescription || "",
+              eventLocation: vendor.eventLocation || "",
+              rating: vendor.rating || "",
+              pricing: vendor.pricing || "",
+              area: vendor.area || "",
+              vendorSlug: vendor.vendorSlug || "",
+              services: Array.isArray(vendor.services) ? vendor.services : [],
+              isPremium: vendor.isPremium || false,
+              registeredVendor: vendor.registeredVendor || "",
+              portfolioImages: existingUrls,
+              selected: vendor.selected || false,
+            };
+          })
+        : [],
+    }));
+
+    // =======================================================
+    // CONTENT SECTIONS (same normalization as AddNewServicePage.jsx)
+    // =======================================================
+
+    const normalizedSections = (formData.content.sections || []).map(
+      ({ tempKey, _id, ...rest }) => {
+        const isValidObjectId =
+          typeof _id === "string" && /^[a-f\d]{24}$/i.test(_id);
+
+        return isValidObjectId ? { _id, ...rest } : rest;
+      }
+    );
 
     const dataToSend = {
       title: formData.title.trim(),
@@ -557,7 +467,13 @@ const {
           : formData.basicInfo.bannerImage || "",
       },
 
-      content: formData.content,
+      content: {
+        mainHeading: formData.content.mainHeading || "",
+        mainTitle: formData.content.mainTitle || "",
+        mainDescription: formData.content.mainDescription || "",
+        subDescription: formData.content.subDescription || "",
+        sections: normalizedSections,
+      },
 
       gallery: {
         sectionTitle: gallerySectionTitle,
@@ -566,8 +482,10 @@ const {
 
       seo: formData.seo,
       internalLinks: formData.internalLinks,
+      otherVendors: otherVendorsWithoutFiles,
+      reviews: formData.reviews,
+      topSearches: formData.topSearches,
       pricingPackages: formData.pricingPackages,
-      detailReviews: formData.detailReviews,
       faqs: formData.faqs,
       ratingSchema: formData.ratingSchema,
     };
@@ -587,7 +505,30 @@ const {
       formDataToSend.append(`galleryCaption${i}`, img.caption || "");
     });
 
- if (editMode) {
+    // =======================================================
+    // PORTFOLIO FILES (same pattern as AddNewServicePage.jsx)
+    // =======================================================
+
+    formData.mainVendors.forEach((section, sectionIndex) => {
+      if (section.vendors && Array.isArray(section.vendors)) {
+        section.vendors.forEach((vendor, vendorIndex) => {
+          if (vendor.portfolioImages && Array.isArray(vendor.portfolioImages)) {
+            const portfolioFiles = vendor.portfolioImages.filter(
+              (img) => img instanceof File
+            );
+
+            portfolioFiles.forEach((file, fileIndex) => {
+              formDataToSend.append(
+                `otherVendor${sectionIndex}_vendor${vendorIndex}_portfolio${fileIndex}`,
+                file
+              );
+            });
+          }
+        });
+      }
+    });
+
+    if (editMode) {
       dispatch(updateSubService({ id: subServiceId, formData: formDataToSend }));
     } else {
       dispatch(createSubService(formDataToSend));
@@ -601,30 +542,35 @@ const {
   // =========================================================
 
   return (
-    <div
-      className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6"
-      onClick={handleCancel}
-    >
+    <div className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6">
       <div
         className="bg-white shadow-2xl w-full max-w-7xl h-[95vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* HEADER — unchanged */}
+        {/* ================================================== */}
+        {/* HEADER */}
+        {/* ================================================== */}
+
         <div className="border-b px-4 sm:px-6 py-4 flex items-center justify-between">
           <div>
             <h2 className="text-lg sm:text-xl font-semibold text-black">
               {editMode ? "Edit Sub Service" : "Add New Sub Service"}
             </h2>
+
             <p className="text-xs text-gray-500 mt-1">
               {formData.basicInfo.slugUrl
                 ? `Detail page — /${formData.basicInfo.slugUrl.replace(/^\//, "")}`
-                : "Card only — add a slug in Page Settings to create a detail page"}
+                : "Card only — add a slug to publish a detail page"}
             </p>
           </div>
+
           {isSubmitting && <div className="text-sm text-gray-500">Saving...</div>}
         </div>
 
+        {/* ================================================== */}
         {/* TABS */}
+        {/* ================================================== */}
+
         <div className="border-b bg-white">
           <div className="flex px-4 sm:px-6 overflow-x-auto">
             {tabs.map((tab) => (
@@ -644,284 +590,221 @@ const {
           </div>
         </div>
 
+        {/* ================================================== */}
         {/* SCROLLABLE FORM */}
+        {/* ================================================== */}
+
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          {/* ============================ BASIC INFO ============================ */}
+          {/* ================================================= */}
+          {/* BASIC INFO */}
+          {/* ================================================= */}
+
           {activeTab === "Basic Info" && (
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Page Title <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => setField("title", e.target.value)}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                  disabled={isSubmitting}
-                />
-              </div>
+              {/* PAGE TITLE */}
 
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
-                  Description
+                  Page Title (H1)
+                  <span className="text-red-500">*</span>
                 </label>
+
+                <input
+                  type="text"
+                  placeholder="Enter page title"
+                  value={formData.title}
+                  onChange={(e) => setField("title", e.target.value)}
+                  className="w-full px-4 py-2.5 border border-black focus:outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-purple-500 text-sm"
+                  disabled={isSubmitting}
+                />
+
+                <div className="text-right text-xs text-gray-500 mt-1">
+                  {formData.title.length}/100
+                </div>
+              </div>
+
+              {/* SHORT DESCRIPTION */}
+
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  Short Description
+                  <span className="text-gray-400 text-xs ml-1">
+                    (used on the card)
+                  </span>
+                </label>
+
                 <textarea
                   value={formData.description}
                   onChange={(e) => setField("description", e.target.value)}
-                  rows={4}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* ============================ PAGE SETTINGS ============================ */}
-          {/* Trimmed down to Detail Page setup only. Card fields (category,
-              event count, duration, price, rating, button, card image) were
-              removed from this UI — the card already exists — but they still
-              live in formData/state above so saving never blanks them out. */}
-          {activeTab === "Page Settings" && (
-            <div className="space-y-6">
-              <div className="space-y-6">
-                <h3 className="text-sm font-semibold text-black">
-                  Detail Page (optional — set a slug to publish a full page)
-                </h3>
-
-                <div className="flex flex-col sm:flex-row gap-6">
-                  <div className="flex-1">
-                    <label className="block text-sm font-medium text-black mb-2">
-                      Slug / URL
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="wedding-photography"
-                      value={formData.basicInfo.slugUrl}
-                      onChange={(e) => setNested("basicInfo", "slugUrl", e.target.value)}
-                      className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="w-full sm:w-64">
-                    <label className="block text-sm font-medium text-black mb-2">
-                      Status
-                    </label>
-                    <select
-                      value={formData.basicInfo.status}
-                      onChange={(e) => setNested("basicInfo", "status", e.target.value)}
-                      className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
-                      disabled={isSubmitting}
-                    >
-                      <option value="Draft">Draft</option>
-                      <option value="Published">Published</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    H1 Description
-                  </label>
-                  <textarea
-                    value={formData.basicInfo.h1Description}
-                    onChange={(e) =>
-                      setNested("basicInfo", "h1Description", e.target.value)
-                    }
-                    rows={4}
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                    disabled={isSubmitting}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Banner Image
-                  </label>
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleBannerUpload}
-                      disabled={isSubmitting}
-                      className="text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
-                    />
-                    {formData.basicInfo.bannerImage && (
-                      <div className="relative w-24 h-16 flex-shrink-0">
-                        <img
-                          src={formData.basicInfo.bannerImage}
-                          alt="Banner preview"
-                          className="w-full h-full object-cover rounded border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setNested("basicInfo", "bannerImage", "") ||
-                            setNested("basicInfo", "bannerImageFile", null)
-                          }
-                          disabled={isSubmitting}
-                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="active"
-                    checked={formData.active}
-                    onChange={(e) => setField("active", e.target.checked)}
-                    disabled={isSubmitting}
-                  />
-                  <label htmlFor="active" className="text-sm font-medium text-black">
-                    Active (shown on site)
-                  </label>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ============================ CONTENT ============================ */}
-          {activeTab === "Content" && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Main Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.content.mainHeading}
-                    onChange={(e) => setNested("content", "mainHeading", e.target.value)}
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Main Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.content.mainTitle}
-                    onChange={(e) => setNested("content", "mainTitle", e.target.value)}
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Main Description
-                </label>
-                <textarea
-                  value={formData.content.mainDescription}
-                  onChange={(e) =>
-                    setNested("content", "mainDescription", e.target.value)
-                  }
-                  rows={4}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Sub Description
-                </label>
-                <textarea
-                  value={formData.content.subDescription}
-                  onChange={(e) =>
-                    setNested("content", "subDescription", e.target.value)
-                  }
                   rows={3}
                   className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
                   disabled={isSubmitting}
                 />
               </div>
 
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">Sections</h3>
-                <button
-                  type="button"
-                  onClick={addContentSection}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
-                >
-                  + Add Section
-                </button>
+              {/* ================================================= */}
+              {/* BANNER IMAGE */}
+              {/* ================================================= */}
+
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  Banner Image
+                </label>
+
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div className="flex-1 w-full">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleBannerUpload}
+                      className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
+                      disabled={isSubmitting}
+                    />
+
+                    <p className="text-xs text-gray-500 mt-1">
+                      Recommended size: 1920x600px, Max size: 5MB
+                    </p>
+                  </div>
+
+                  {formData.basicInfo.bannerImage && (
+                    <div className="relative w-24 h-16 flex-shrink-0">
+                      <img
+                        src={formData.basicInfo.bannerImage}
+                        alt="Banner Preview"
+                        className="w-full h-full object-cover rounded border"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData((prev) => ({
+                            ...prev,
+                            basicInfo: {
+                              ...prev.basicInfo,
+                              bannerImage: "",
+                              bannerImageFile: null,
+                            },
+                          }));
+                        }}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {formData.content.sections.length === 0 && (
-                <p className="text-sm text-gray-500">No sections added yet.</p>
-              )}
+              {/* ================================================= */}
+              {/* SLUG */}
+              {/* ================================================= */}
 
-              {formData.content.sections.map((section, index) => (
-                <div
-                  key={index}
-                  className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-3 relative"
-                >
-                  <button
-                    type="button"
-                    onClick={() => removeContentSection(index)}
-                    disabled={isSubmitting}
-                    className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
-                  >
-                    Remove
-                  </button>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Heading</label>
-                    <input
-                      type="text"
-                      value={section.heading || ""}
-                      onChange={(e) =>
-                        updateContentSection(index, "heading", e.target.value)
-                      }
-                      className="w-full px-3 py-2 border border-black text-sm"
-                      disabled={isSubmitting}
-                    />
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  Slug / URL
+                </label>
+
+                <input
+                  type="text"
+                  placeholder="/wedding-photography"
+                  value={formData.basicInfo.slugUrl}
+                  onChange={(e) =>
+                    handleInputChange("basicInfo", "slugUrl", e.target.value)
+                  }
+                  className="w-full px-4 py-2.5 border border-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                  disabled={isSubmitting}
+                />
+
+                {formData.basicInfo.slugUrl && (
+                  <div className="text-xs text-gray-500 mt-1 break-all">
+                    Frontend URL: /
+                    {formData.basicInfo.slugUrl.replace(/^\//, "")}
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Paragraph</label>
-                    <textarea
-                      value={section.paragraph || ""}
-                      onChange={(e) =>
-                        updateContentSection(index, "paragraph", e.target.value)
-                      }
-                      rows={3}
-                      className="w-full px-3 py-2 border border-black text-sm resize-none"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      Points (comma separated)
-                    </label>
-                    <input
-                      type="text"
-                      value={(section.points || []).join(", ")}
-                      onChange={(e) =>
-                        updateContentSection(
-                          index,
-                          "points",
-                          e.target.value.split(",").map((p) => p.trim()).filter(Boolean)
-                        )
-                      }
-                      className="w-full px-3 py-2 border border-black text-sm"
-                      disabled={isSubmitting}
-                    />
-                  </div>
+                )}
+              </div>
+
+              {/* ================================================= */}
+              {/* H1 DESCRIPTION */}
+              {/* ================================================= */}
+
+              <div>
+                <label className="block text-sm font-medium text-black mb-2">
+                  Description For H1
+                </label>
+
+                <textarea
+                  value={formData.basicInfo.h1Description}
+                  onChange={(e) =>
+                    handleInputChange("basicInfo", "h1Description", e.target.value)
+                  }
+                  rows={6}
+                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
+                  disabled={isSubmitting}
+                />
+
+                <div className="text-right text-xs text-gray-500 mt-1">
+                  {formData.basicInfo.h1Description.length}/300
                 </div>
-              ))}
+              </div>
+
+              {/* ================================================= */}
+              {/* STATUS */}
+              {/* ================================================= */}
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full">
+                <label className="block text-sm font-medium text-black">
+                  Status
+                </label>
+
+                <select
+                  value={formData.basicInfo.status}
+                  onChange={(e) =>
+                    handleInputChange("basicInfo", "status", e.target.value)
+                  }
+                  className="w-full sm:w-96 px-4 py-2 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
+                  disabled={isSubmitting}
+                >
+                  <option value="Published">Published</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+
+              {/* ================================================= */}
+              {/* ACTIVE (shown on site) */}
+              {/* ================================================= */}
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="active"
+                  checked={formData.active}
+                  onChange={(e) => setField("active", e.target.checked)}
+                  disabled={isSubmitting}
+                />
+                <label htmlFor="active" className="text-sm font-medium text-black">
+                  Active (shown on site)
+                </label>
+              </div>
             </div>
           )}
 
-          {/* ============================ GALLERY ============================ */}
+          {/* ================================================= */}
+          {/* CONTENT */}
+          {/* ================================================= */}
+
+          {activeTab === "Content" && (
+            <Content
+              contentData={formData.content}
+              onUpdate={handleContentUpdate}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* GALLERY (unique to Sub Service pages) */}
+          {/* ================================================= */}
+
           {activeTab === "Gallery" && (
             <div className="space-y-6">
               <div>
@@ -993,553 +876,144 @@ const {
             </div>
           )}
 
-          {/* ============================ SEO ============================ */}
+          {/* ================================================= */}
+          {/* SEO */}
+          {/* ================================================= */}
+
           {activeTab === "SEO" && (
+            <Seo
+              seoData={formData.seo}
+              onUpdate={handleSeoUpdate}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* INTERNAL LINKS */}
+          {/* ================================================= */}
+
+          {activeTab === "Internal Links" && (
+            <InternalLinks
+              internalLinksData={formData.internalLinks}
+              onUpdate={handleInternalLinksUpdate}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* MAIN VENDORS */}
+          {/* ================================================= */}
+
+          {activeTab === "Main Vendors" && (
+            <MainVendors
+              otherVendorsData={formData.mainVendors}
+              onUpdate={handleMainVendorsUpdate}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* REVIEWS */}
+          {/* ================================================= */}
+
+          {activeTab === "Reviews" && (
+            <Reviews
+              reviewsData={formData.reviews}
+              onUpdate={(reviewsData) => {
+                setFormData((prev) => ({ ...prev, reviews: reviewsData }));
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* PRICING PACKAGES */}
+          {/* ================================================= */}
+
+          {activeTab === "Pricing Packages" && (
+            <ServicePricingPackages
+              pricingPackagesData={formData.pricingPackages}
+              onUpdate={(pricingPackagesData) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  pricingPackages: pricingPackagesData,
+                }));
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* FAQS */}
+          {/* ================================================= */}
+
+          {activeTab === "FAQs" && (
+            <Faqs
+              faqsData={formData.faqs}
+              onUpdate={(faqsData) => {
+                setFormData((prev) => ({ ...prev, faqs: faqsData }));
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* RATING SCHEMA */}
+          {/* ================================================= */}
+
+          {activeTab === "Rating Schema" && (
+            <RatingSchema
+              ratingSchemaData={formData.ratingSchema}
+              defaultType="Service"
+              onUpdate={(ratingSchemaData) => {
+                setFormData((prev) => ({ ...prev, ratingSchema: ratingSchemaData }));
+              }}
+              disabled={isSubmitting}
+            />
+          )}
+
+          {/* ================================================= */}
+          {/* TOP SEARCHES */}
+          {/* ================================================= */}
+
+          {activeTab === "Top Searches" && (
             <div className="space-y-6">
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
-                  Meta Title
+                  Top Searches (Separate with Comma)
                 </label>
-                <input
-                  type="text"
-                  value={formData.seo.metaTitle}
-                  onChange={(e) => setNested("seo", "metaTitle", e.target.value)}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                  disabled={isSubmitting}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Meta Description
-                </label>
+
                 <textarea
-                  value={formData.seo.metaDescription}
-                  onChange={(e) => setNested("seo", "metaDescription", e.target.value)}
-                  rows={3}
+                  value={formData.topSearches.join("\n")}
+                  onChange={(e) => {
+                    const searches = e.target.value
+                      .split("\n")
+                      .map((item) => item.trim())
+                      .filter(Boolean);
+
+                    setFormData((prev) => ({ ...prev, topSearches: searches }));
+                  }}
+                  rows={8}
                   className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
                   disabled={isSubmitting}
+                  placeholder="Enter top searches, one per line"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Focused Keyword
-                </label>
-                <input
-                  type="text"
-                  value={formData.seo.focusedKeyword}
-                  onChange={(e) => setNested("seo", "focusedKeyword", e.target.value)}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
-          )}
 
-          {/* ============================ INTERNAL LINKS ============================ */}
-          {activeTab === "Internal Links" && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">Link Pairs</h3>
-                <button
-                  type="button"
-                  onClick={addLinkPair}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
-                >
-                  + Add Link
-                </button>
-              </div>
-
-              {formData.internalLinks.linkPairs.length === 0 && (
-                <p className="text-sm text-gray-500">No internal links added yet.</p>
-              )}
-
-              {formData.internalLinks.linkPairs.map((pair, index) => (
-                <div key={index} className="flex gap-3 items-start">
-                  <input
-                    type="text"
-                    placeholder="Block name"
-                    value={pair.blockName || ""}
-                    onChange={(e) => updateLinkPair(index, "blockName", e.target.value)}
-                    className="flex-1 px-3 py-2 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                  <input
-                    type="text"
-                    placeholder="/link-url"
-                    value={pair.linkUrl || ""}
-                    onChange={(e) => updateLinkPair(index, "linkUrl", e.target.value)}
-                    className="flex-1 px-3 py-2 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeLinkPair(index)}
-                    disabled={isSubmitting}
-                    className="text-red-500 text-sm hover:underline px-2 py-2"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* ============================ PRICING PACKAGES ============================ */}
-          {activeTab === "Pricing Packages" && (
-            <div className="space-y-6">
-              <div className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Section Title
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.pricingPackages.sectionTitle}
-                    onChange={(e) =>
-                      setNested("pricingPackages", "sectionTitle", e.target.value)
-                    }
-                    className="w-full px-4 py-2 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Section Description
-                  </label>
-                  <textarea
-                    value={formData.pricingPackages.description}
-                    onChange={(e) =>
-                      setNested("pricingPackages", "description", e.target.value)
-                    }
-                    rows={3}
-                    className="w-full px-4 py-2 border border-black text-sm resize-none"
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">Packages</h3>
-                <button
-                  type="button"
-                  onClick={addPricingPackage}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
-                >
-                  + Add Package
-                </button>
-              </div>
-
-              {formData.pricingPackages.packages.length === 0 && (
-                <p className="text-sm text-gray-500">No packages added yet.</p>
-              )}
-
-              {formData.pricingPackages.packages.map((pkg, pkgIndex) => (
-                <div
-                  key={pkgIndex}
-                  className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-4 relative"
-                >
-                  <button
-                    type="button"
-                    onClick={() => removePricingPackage(pkgIndex)}
-                    disabled={isSubmitting}
-                    className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
-                  >
-                    Remove
-                  </button>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Title</label>
-                      <input
-                        type="text"
-                        value={pkg.title || ""}
-                        onChange={(e) =>
-                          updatePricingPackage(pkgIndex, "title", e.target.value)
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Subtitle</label>
-                      <input
-                        type="text"
-                        value={pkg.subtitle || ""}
-                        onChange={(e) =>
-                          updatePricingPackage(pkgIndex, "subtitle", e.target.value)
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Price Range</label>
-                      <input
-                        type="text"
-                        value={pkg.priceRange || ""}
-                        onChange={(e) =>
-                          updatePricingPackage(pkgIndex, "priceRange", e.target.value)
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Button Text</label>
-                      <input
-                        type="text"
-                        value={pkg.buttonText || "BOOK NOW"}
-                        onChange={(e) =>
-                          updatePricingPackage(pkgIndex, "buttonText", e.target.value)
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <label className="text-sm font-medium">Rows</label>
-                      <button
-                        type="button"
-                        onClick={() => addPricingRow(pkgIndex)}
-                        disabled={isSubmitting}
-                        className="text-xs px-3 py-1.5 border border-black rounded hover:bg-gray-50"
-                      >
-                        + Add Row
-                      </button>
-                    </div>
-                    {(pkg.rows || []).map((row, rowIndex) => (
-                      <div key={rowIndex} className="flex gap-2 items-start">
-                        <input
-                          type="text"
-                          placeholder="Label"
-                          value={row.label || ""}
-                          onChange={(e) =>
-                            updatePricingRow(pkgIndex, rowIndex, "label", e.target.value)
-                          }
-                          className="w-1/3 px-2 py-1.5 border border-black text-sm"
-                          disabled={isSubmitting}
-                        />
-                        <input
-                          type="text"
-                          placeholder="Values (comma separated)"
-                          value={(row.values || []).join(", ")}
-                          onChange={(e) =>
-                            updatePricingRow(pkgIndex, rowIndex, "values", e.target.value)
-                          }
-                          className="flex-1 px-2 py-1.5 border border-black text-sm"
-                          disabled={isSubmitting}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removePricingRow(pkgIndex, rowIndex)}
-                          disabled={isSubmitting}
-                          className="text-red-500 text-xs hover:underline px-2 py-1.5"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* ============================ REVIEWS ============================ */}
-          {activeTab === "Reviews" && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">Reviews</h3>
-                <button
-                  type="button"
-                  onClick={addReview}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
-                >
-                  + Add Review
-                </button>
-              </div>
-
-              {formData.detailReviews.length === 0 && (
-                <p className="text-sm text-gray-500">No reviews added yet.</p>
-              )}
-
-              {formData.detailReviews.map((review, index) => (
-                <div
-                  key={index}
-                  className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-3 relative"
-                >
-                  <button
-                    type="button"
-                    onClick={() => removeReview(index)}
-                    disabled={isSubmitting}
-                    className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
-                  >
-                    Remove
-                  </button>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-1">
-                        Reviewer Name
-                      </label>
-                      <input
-                        type="text"
-                        value={review.reviewerName || ""}
-                        onChange={(e) =>
-                          updateReview(index, "reviewerName", e.target.value)
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Rating</label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="5"
-                        value={review.rating ?? 5}
-                        onChange={(e) =>
-                          updateReview(index, "rating", Number(e.target.value))
-                        }
-                        className="w-full px-3 py-2 border border-black text-sm"
-                        disabled={isSubmitting}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Content</label>
-                    <textarea
-                      value={review.reviewerContent || ""}
-                      onChange={(e) =>
-                        updateReview(index, "reviewerContent", e.target.value)
-                      }
-                      rows={2}
-                      className="w-full px-3 py-2 border border-black text-sm resize-none"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={review.display ?? true}
-                      onChange={(e) => updateReview(index, "display", e.target.checked)}
-                      disabled={isSubmitting}
-                    />
-                    <label className="text-sm">Display on page</label>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* ============================ FAQS ============================ */}
-          {activeTab === "FAQs" && (
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-black">FAQs</h3>
-                <button
-                  type="button"
-                  onClick={addFaq}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 bg-black text-white text-sm rounded hover:bg-gray-800"
-                >
-                  + Add FAQ
-                </button>
-              </div>
-
-              {formData.faqs.length === 0 && (
-                <p className="text-sm text-gray-500">No FAQs added yet.</p>
-              )}
-
-              {formData.faqs.map((faq, index) => (
-                <div
-                  key={index}
-                  className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-3 relative"
-                >
-                  <button
-                    type="button"
-                    onClick={() => removeFaq(index)}
-                    disabled={isSubmitting}
-                    className="absolute top-3 right-3 text-red-500 text-sm hover:underline"
-                  >
-                    Remove
-                  </button>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Question</label>
-                    <input
-                      type="text"
-                      value={faq.question || ""}
-                      onChange={(e) => updateFaq(index, "question", e.target.value)}
-                      className="w-full px-3 py-2 border border-black text-sm"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">Answer</label>
-                    <textarea
-                      value={faq.answer || ""}
-                      onChange={(e) => updateFaq(index, "answer", e.target.value)}
-                      rows={2}
-                      className="w-full px-3 py-2 border border-black text-sm resize-none"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={faq.display ?? true}
-                      onChange={(e) => updateFaq(index, "display", e.target.checked)}
-                      disabled={isSubmitting}
-                    />
-                    <label className="text-sm">Display on page</label>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* ============================ RATING SCHEMA ============================ */}
-          {activeTab === "Rating Schema" && (
-            <div className="space-y-6">
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={formData.ratingSchema.enabled}
-                  onChange={(e) => setNested("ratingSchema", "enabled", e.target.checked)}
-                  disabled={isSubmitting}
-                />
-                <label className="text-sm font-medium">Enable rating schema</label>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Item Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.ratingSchema.itemName}
-                    onChange={(e) => setNested("ratingSchema", "itemName", e.target.value)}
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Schema Type
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.ratingSchema.schemaType}
-                    onChange={(e) =>
-                      setNested("ratingSchema", "schemaType", e.target.value)
-                    }
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Description
-                </label>
-                <textarea
-                  value={formData.ratingSchema.description}
-                  onChange={(e) =>
-                    setNested("ratingSchema", "description", e.target.value)
-                  }
-                  rows={3}
-                  className="w-full px-4 py-2.5 border border-black text-sm resize-none"
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Rating Value
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={formData.ratingSchema.ratingValue ?? ""}
-                    onChange={(e) =>
-                      setNested(
-                        "ratingSchema",
-                        "ratingValue",
-                        e.target.value === "" ? "" : Number(e.target.value)
-                      )
-                    }
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Review Count
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.ratingSchema.reviewCount ?? ""}
-                    onChange={(e) =>
-                      setNested(
-                        "ratingSchema",
-                        "reviewCount",
-                        e.target.value === "" ? "" : Number(e.target.value)
-                      )
-                    }
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Best Rating
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.ratingSchema.bestRating}
-                    onChange={(e) =>
-                      setNested("ratingSchema", "bestRating", Number(e.target.value))
-                    }
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-black mb-2">
-                    Worst Rating
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.ratingSchema.worstRating}
-                    onChange={(e) =>
-                      setNested("ratingSchema", "worstRating", Number(e.target.value))
-                    }
-                    className="w-full px-4 py-2.5 border border-black text-sm"
-                    disabled={isSubmitting}
-                  />
+                <div className="text-right text-xs text-gray-500 mt-1">
+                  {formData.topSearches.length} searches added
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* FOOTER — unchanged */}
+        {/* ================================================== */}
+        {/* FOOTER */}
+        {/* ================================================== */}
+
         <div className="border-t px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-end gap-3">
+          {/* CANCEL */}
+
           <button
             type="button"
             onClick={handleCancel}
@@ -1548,6 +1022,8 @@ const {
           >
             Cancel
           </button>
+
+          {/* SUBMIT */}
 
           <button
             type="button"

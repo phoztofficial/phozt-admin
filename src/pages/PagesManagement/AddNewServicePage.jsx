@@ -25,6 +25,7 @@ import {
   clearServicePagesError,
   clearServicePagesSuccess,
   fetchServicePageById,
+  fetchAllServicePages,
 } from "../../redux/servicePageSlice";
 
 import { fetchCities } from "../../redux/citiesSlice";
@@ -48,6 +49,7 @@ const AddNewServicePage = ({
     success,
     message,
     currentServicePage,
+    servicePages, // full list — used to populate the "Explore Packages" link dropdown
   } = useSelector((state) => state.servicepages);
 
   const {
@@ -166,6 +168,26 @@ const AddNewServicePage = ({
   useEffect(() => {
     dispatch(fetchCities());
   }, [dispatch]);
+
+  // =========================================================
+  // FETCH ALL SERVICE PAGES (for "Explore Packages" link dropdown)
+  // =========================================================
+
+  useEffect(() => {
+    // Large limit so the dropdown has the full set of pages to link to.
+    // If your list endpoint enforces a hard cap, adjust this or add a
+    // dedicated lightweight "list slugs" endpoint later.
+    dispatch(fetchAllServicePages({ page: 1, limit: 500 }));
+  }, [dispatch]);
+
+  // Pages available to link a package to — excludes the page currently
+  // being edited (a package shouldn't "explore" into its own page) and
+  // anything without a slug yet.
+  const linkablePages = (servicePages || []).filter(
+    (page) =>
+      page?.basicInfo?.slugUrl &&
+      page._id !== servicePageId
+  );
 
   // =========================================================
   // LOAD SERVICE PAGE FOR EDITING
@@ -559,6 +581,7 @@ const AddNewServicePage = ({
             includedServices: "",
             rating: 4.9,
             reviewCount: 230,
+            linkedSlugUrl: "", // which page "Explore Packages" navigates to
           },
         ],
       },
@@ -825,6 +848,9 @@ const AddNewServicePage = ({
                   item.trim()
                 )
                 .filter(Boolean),
+
+        linkedSlugUrl:
+          pkg.linkedSlugUrl || "",
       }));
 
     // =======================================================
@@ -1105,10 +1131,9 @@ const AddNewServicePage = ({
   // =========================================================
 
 return (
-  <div
-    className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6"
-    onClick={handleCancel}
-  >
+ <div
+  className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6"
+>
     <div
       className="bg-white shadow-2xl w-full max-w-7xl h-[95vh] flex flex-col overflow-hidden"
       onClick={(e) => e.stopPropagation()}
@@ -2038,6 +2063,57 @@ return (
                       />
                     </div>
                   </div>
+
+                  {/* EXPLORE PACKAGES LINK */}
+
+                  <div>
+                    <label className="block text-sm font-medium mb-1">
+                      "Explore Packages" Links To
+                      <span className="text-gray-400 text-xs ml-1">
+                        (which page this card's button opens)
+                      </span>
+                    </label>
+
+                    <select
+                      value={
+                        pkg.linkedSlugUrl || ""
+                      }
+                      onChange={(e) =>
+                        updateEventPackageCard(
+                          index,
+                          "linkedSlugUrl",
+                          e.target.value
+                        )
+                      }
+                      className="w-full px-3 py-2 border border-black text-sm bg-white"
+                      disabled={
+                        isSubmitting
+                      }
+                    >
+                      <option value="">
+                        — Not linked yet —
+                      </option>
+
+                      {linkablePages.map((page) => (
+                        <option
+                          key={page._id}
+                          value={page.basicInfo.slugUrl}
+                        >
+                          {page.basicInfo?.pageTitle ||
+                            "Untitled"}{" "}
+                          (/{page.basicInfo.slugUrl})
+                        </option>
+                      ))}
+                    </select>
+
+                    {!pkg.linkedSlugUrl && (
+                      <p className="text-xs text-amber-600 mt-1">
+                        No page linked — the button will be
+                        disabled on the live site until you
+                        pick one.
+                      </p>
+                    )}
+                  </div>
                 </div>
               )
             )}
@@ -2218,7 +2294,7 @@ return (
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
               </svg>
-
+ 
               {editMode
                 ? "Updating..."
                 : "Creating..."}

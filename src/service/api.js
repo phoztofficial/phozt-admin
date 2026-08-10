@@ -385,7 +385,25 @@ export const apiDeleteNavigationService = (id) =>
   NavigationAPI.delete(`/navigation/navigation-delete/${id}`);
 
 // Sub Services (Admin operations - protected)
+//
+// AddNewSubServicePage.jsx builds its OWN complete FormData object
+// (JSON payload under "data" + image/bannerImage/galleryImage files)
+// and always calls these with imageFile: null. Previously that meant
+// these functions fell into the "no image -> send as JSON" branch,
+// which sent the FormData body but forced Content-Type: application/json —
+// the backend couldn't parse it and every submission silently failed
+// to persist, regardless of which tabs were filled in.
+//
+// Fix: forward a FormData payload as-is (multipart), and keep the
+// original object+imageFile behavior for any other caller.
 export const apiCreateSubService = (data, imageFile = null) => {
+  // Caller already built a complete multipart FormData (current form) — forward as-is
+  if (data instanceof FormData) {
+    return NavigationAPI.post('/navigation/subservice-create', data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  }
+
   // If there's an image, use FormData
   if (imageFile) {
     const formData = new FormData();
@@ -414,6 +432,13 @@ export const apiGetAllSubServices = () =>
   NavigationAPI.get('/navigation/subservice-get-all');
 
 export const apiUpdateSubService = (id, data, imageFile = null) => {
+  // Caller already built a complete multipart FormData (current form) — forward as-is
+  if (data instanceof FormData) {
+    return NavigationAPI.put(`/navigation/subservice-update/${id}`, data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  }
+
   // If there's an image, use FormData
   if (imageFile) {
     const formData = new FormData();

@@ -1,16 +1,14 @@
 // [ADMIN] phozt-admin/src/redux/subServiceSlice.js
 
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import api from "../service/api";
-
+import { apiGetAllSubServices, apiCreateSubService, apiUpdateSubService, apiDeleteSubService } from "../service/api";
 
 // ================= FETCH ALL SUB SERVICES =================
 export const fetchAllSubServices = createAsyncThunk(
   "subServices/fetchAll",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await api.get("/navigation/subservice-get-all");
-
+const res = await apiGetAllSubServices();
       return res.data?.data || [];
 
     } catch (err) {
@@ -42,16 +40,7 @@ export const createSubService = createAsyncThunk(
   "subServices/create",
   async (formData, { rejectWithValue }) => {
     try {
-
-      const res = await api.post(
-        "/navigation/subservice-create",
-        formData,
-        {
-          headers:{
-            "Content-Type":"multipart/form-data",
-          },
-        }
-      );
+const res = await apiCreateSubService(formData);
 
 
       return res.data?.data;
@@ -78,15 +67,7 @@ export const updateSubService = createAsyncThunk(
 
     try{
 
-      const res = await api.put(
-        `/navigation/subservice-update/${id}`,
-        formData,
-        {
-          headers:{
-            "Content-Type":"multipart/form-data",
-          },
-        }
-      );
+const res = await apiUpdateSubService(id, formData);
 
 
       return res.data?.data;
@@ -115,9 +96,7 @@ export const deleteSubService = createAsyncThunk(
 
     try{
 
-      await api.delete(
-        `/navigation/subservice-delete/${id}`
-      );
+     await apiDeleteSubService(id);
 
       return id;
 

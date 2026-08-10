@@ -52,7 +52,7 @@ import VendorSignUp from "./pages/VendorLogin/VendorSignUp";
 import VendorDashboard from "./pages/VendorLogin/VendorDashboard";
 import VendorInfo from "./pages/VendorLogin/VendorInfo";
 import VendorPortfolio from "./pages/VendorLogin/VendorPortfolio";
-
+import SubServicePages from "./pages/PagesManagement/SubServicePages";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
 import ProtectedVendorRoute from "./components/ProtectedVendorRoute";
 
@@ -211,6 +211,15 @@ export default function App() {
             </ProtectedAdminRoute>
           }
         />
+
+        <Route
+  path="/sub-service-page"
+  element={
+    <ProtectedAdminRoute>
+      <SubServicePages />
+    </ProtectedAdminRoute>
+  }
+/>
 
         <Route
           path="/vendor"

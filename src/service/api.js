@@ -723,6 +723,13 @@ export const apiToggleReviewDisplay = (homePageId, reviewId, display) =>
     display,
   });
 
+
+// =====================================================
+// PUBLIC SUB SERVICES
+// =====================================================
+
+export const apiGetPublicSubServices = () =>
+  API.get('/navigation/subservice-get-all');
 // =====================
 // PUBLIC PAGES ENDPOINTS (No authentication required)
 // =====================

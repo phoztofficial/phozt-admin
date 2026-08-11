@@ -499,11 +499,10 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     if (formData.basicInfo.bannerImageFile) {
       formDataToSend.append("bannerImage", formData.basicInfo.bannerImageFile);
     }
-    newGalleryFiles.forEach((img, i) => {
-      formDataToSend.append(`galleryImage${i}`, img.file);
-      // caption travels alongside so the backend can match it up
-      formDataToSend.append(`galleryCaption${i}`, img.caption || "");
-    });
+ newGalleryFiles.forEach((img, i) => {
+formDataToSend.append(`gallery_image${i}`, img.file);
+formDataToSend.append(`gallery_caption${i}`, img.caption || "");
+});
 
     // =======================================================
     // PORTFOLIO FILES (same pattern as AddNewServicePage.jsx)

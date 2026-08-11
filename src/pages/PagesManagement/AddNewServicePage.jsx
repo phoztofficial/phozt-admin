@@ -5,6 +5,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useRef,
 } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -32,6 +33,9 @@ import { fetchCities } from "../../redux/citiesSlice";
 
 import { toast } from "react-toastify";
 
+const VALID_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
 const AddNewServicePage = ({
   onClose,
   editMode = false,
@@ -58,6 +62,15 @@ const AddNewServicePage = ({
   } = useSelector((state) => state.cities);
 
   const isSubmitting = loadingAction;
+
+  // =========================================================
+  // GUARD: only auto-close after an actual Create/Update
+  // submit — not after any other fetch (fetchCities,
+  // fetchAllServicePages, fetchServicePageById) that happens
+  // to also touch `success` / `message` on this slice.
+  // =========================================================
+
+  const justSubmittedRef = useRef(false);
 
   // =========================================================
   // ACTIVE TAB
@@ -143,12 +156,24 @@ const AddNewServicePage = ({
   });
 
   // =========================================================
+  // GALLERY
+  // =========================================================
+  // Kept separate from formData (like the sub-service page) since it
+  // mixes existing image URLs with new File objects that can't live
+  // in plain state cleanly.
+
+  const [galleryItems, setGalleryItems] = useState([]);
+  const [gallerySectionTitle, setGallerySectionTitle] = useState("Gallery");
+
+  // =========================================================
   // TABS
   // =========================================================
 
   const tabs = [
     "Basic Info",
+    "Page Settings",
     "Content",
+    "Gallery",
     "SEO",
     "Internal Links",
     "Services",
@@ -404,6 +429,23 @@ const AddNewServicePage = ({
               currentServicePage.packages || [],
           },
       });
+
+      // Populate gallery separately (existing URLs only — new files
+      // are always added fresh through the file picker).
+      setGalleryItems(
+        (currentServicePage.gallery?.images || []).map(
+          (img, i) => ({
+            id: `existing-${i}`,
+            url: img.url,
+            caption: img.caption || "",
+            file: null,
+          })
+        )
+      );
+
+      setGallerySectionTitle(
+        currentServicePage.gallery?.sectionTitle || "Gallery"
+      );
     }
   }, [
     editMode,
@@ -412,36 +454,49 @@ const AddNewServicePage = ({
     dispatch,
   ]);
 
-// =========================================================
-// SUCCESS / ERROR
-// =========================================================
-//
-// NOTE: The modal is now closed immediately when the admin
-// clicks Submit (see handleSubmit below) instead of waiting
-// for this success response. This effect's only remaining
-// job is showing the toast + clearing redux state once the
-// request resolves — it no longer needs to call onClose.
+  // =========================================================
+  // SUCCESS / ERROR
+  // =========================================================
+  // NOTE: `success` / `message` live on the SAME slice as the
+  // fetchCities / fetchAllServicePages / fetchServicePageById
+  // calls above. If the slice's reducers set those flags on
+  // ANY fulfilled action (not just create/update), this effect
+  // would previously fire — and close the modal — right after
+  // one of those unrelated fetches resolved on mount, before
+  // the user ever clicked Submit.
+  //
+  // `justSubmittedRef` guards against that: onClose only runs
+  // if handleSubmit actually ran first.
 
-useEffect(() => {
-  if (error) {
-    toast.error(error);
-    dispatch(clearServicePagesError());
-  }
-}, [error, dispatch]);
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
 
-useEffect(() => {
-  if (!success || !message) {
-    return;
-  }
+      dispatch(clearServicePagesError());
 
-  toast.success(message);
+      justSubmittedRef.current = false;
+    }
 
-  dispatch(clearServicePagesSuccess());
-}, [
-  success,
-  message,
-  dispatch,
-]);
+    if (success && message) {
+      toast.success(message);
+
+      dispatch(clearServicePagesSuccess());
+
+      if (onClose && justSubmittedRef.current) {
+        justSubmittedRef.current = false;
+
+        setTimeout(() => {
+          onClose();
+        }, 1000);
+      }
+    }
+  }, [
+    error,
+    success,
+    message,
+    dispatch,
+    onClose,
+  ]);
 
   // =========================================================
   // GENERIC INPUT HANDLER
@@ -698,6 +753,48 @@ useEffect(() => {
   };
 
   // =========================================================
+  // GALLERY
+  // =========================================================
+
+  const handleGalleryFilesChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    const valid = [];
+
+    for (const file of files) {
+      if (!VALID_IMAGE_TYPES.includes(file.type)) {
+        toast.error(`"${file.name}" is not a valid image type`);
+        continue;
+      }
+      if (file.size > MAX_IMAGE_SIZE) {
+        toast.error(`"${file.name}" exceeds 5MB`);
+        continue;
+      }
+      valid.push({
+        id: `new-${Date.now()}-${file.name}`,
+        url: URL.createObjectURL(file),
+        caption: "",
+        file,
+      });
+    }
+
+    if (valid.length) {
+      setGalleryItems((prev) => [...prev, ...valid]);
+    }
+
+    e.target.value = "";
+  };
+
+  const updateGalleryCaption = (id, caption) => {
+    setGalleryItems((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, caption } : img))
+    );
+  };
+
+  const removeGalleryItem = (id) => {
+    setGalleryItems((prev) => prev.filter((img) => img.id !== id));
+  };
+
+  // =========================================================
   // SUBMIT
   // =========================================================
 
@@ -711,6 +808,10 @@ useEffect(() => {
 
       return;
     }
+
+    // Mark that a real submit is in flight — only NOW should a
+    // subsequent success flag be allowed to close the modal.
+    justSubmittedRef.current = true;
 
     const formDataToSend = new FormData();
 
@@ -884,6 +985,16 @@ useEffect(() => {
       );
 
     // =======================================================
+    // GALLERY
+    // =======================================================
+
+    const existingGalleryImages = galleryItems
+      .filter((img) => !img.file)
+      .map((img) => ({ url: img.url, caption: img.caption }));
+
+    const newGalleryFiles = galleryItems.filter((img) => img.file);
+
+    // =======================================================
     // FINAL DATA
     // =======================================================
 
@@ -941,6 +1052,11 @@ useEffect(() => {
 
         sections:
           normalizedSections,
+      },
+
+      gallery: {
+        sectionTitle: gallerySectionTitle,
+        images: existingGalleryImages, // new files appended by backend after upload
       },
 
       seo:
@@ -1021,6 +1137,16 @@ useEffect(() => {
     }
 
     // =======================================================
+    // GALLERY FILES
+    // =======================================================
+
+    newGalleryFiles.forEach((img, i) => {
+      formDataToSend.append(`galleryImage${i}`, img.file);
+      // caption travels alongside so the backend can match it up
+      formDataToSend.append(`galleryCaption${i}`, img.caption || "");
+    });
+
+    // =======================================================
     // PORTFOLIO FILES
     // =======================================================
 
@@ -1089,20 +1215,6 @@ useEffect(() => {
         )
       );
     }
-
-    // =======================================================
-    // CLOSE MODAL IMMEDIATELY
-    // =======================================================
-    //
-    // The admin no longer has to wait for the create/update
-    // request to resolve — the modal closes as soon as Submit
-    // is clicked. The request continues in the background and
-    // any success/error toast still fires from the effects
-    // above once it resolves.
-
-    if (onClose) {
-      onClose();
-    }
   };
 
   // =========================================================
@@ -1146,16 +1258,17 @@ useEffect(() => {
   // =========================================================
 
 return (
- <div
-  className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6"
->
+  <div
+    className="fixed inset-0 z-[9999] bg-black/40 flex items-center justify-center p-4 sm:p-6"
+    onClick={handleCancel}
+  >
     <div
       className="bg-white shadow-2xl w-full max-w-7xl h-[95vh] flex flex-col overflow-hidden"
       onClick={(e) => e.stopPropagation()}
     >
 
             {/* ================================================== */}
-      {/* HEADER */}
+      {/* HEADER — unchanged, current design */}
       {/* ================================================== */}
 
       <div className="border-b px-4 sm:px-6 py-4 flex items-center justify-between">
@@ -1215,139 +1328,183 @@ return (
       <div className="flex-1 overflow-y-auto p-4 sm:p-6">
 
         {/* ================================================= */}
-        {/* BASIC INFO */}
+        {/* BASIC INFO — trimmed to Page Title + Description only. */}
+        {/* Location, Banner Image, Slug/URL and Status moved to  */}
+        {/* the "Page Settings" tab below (same formData fields). */}
         {/* ================================================= */}
 
         {activeTab === "Basic Info" && (
           <div className="space-y-6">
 
-            {/* PAGE TITLE + LOCATION */}
+            {/* PAGE TITLE */}
 
-            <div className="flex flex-col sm:flex-row gap-6">
+            <div>
+              <label className="block text-sm font-medium text-black mb-2">
+                Page Title (H1)
+                <span className="text-red-500">
+                  *
+                </span>
+              </label>
 
-              {/* PAGE TITLE */}
+              <input
+                type="text"
+                placeholder="Enter page title"
+                value={
+                  formData.basicInfo
+                    .pageTitle
+                }
+                onChange={(e) =>
+                  handleInputChange(
+                    "basicInfo",
+                    "pageTitle",
+                    e.target.value
+                  )
+                }
+                className="w-full px-4 py-2.5 border border-black focus:outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-purple-500 text-sm"
+                disabled={
+                  isSubmitting
+                }
+              />
 
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-black mb-2">
-                  Page Title (H1)
-                  <span className="text-red-500">
-                    *
-                  </span>
-                </label>
+              <div className="text-right text-xs text-gray-500 mt-1">
+                {
+                  formData.basicInfo
+                    .pageTitle
+                    .length
+                }
+                /100
+              </div>
+            </div>
 
-                <input
-                  type="text"
-                  placeholder="Enter page title"
+            {/* DESCRIPTION */}
+
+            <div>
+              <label className="block text-sm font-medium text-black mb-2">
+                Description
+              </label>
+
+              <textarea
+                value={
+                  formData.basicInfo
+                    .h1Description
+                }
+                onChange={(e) =>
+                  handleInputChange(
+                    "basicInfo",
+                    "h1Description",
+                    e.target.value
+                  )
+                }
+                rows={6}
+                className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
+                disabled={
+                  isSubmitting
+                }
+              />
+
+              <div className="text-right text-xs text-gray-500 mt-1">
+                {
+                  formData.basicInfo
+                    .h1Description
+                    .length
+                }
+                /300
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================================================= */}
+        {/* PAGE SETTINGS — everything that used to live in    */}
+        {/* Basic Info besides title/description: location,    */}
+        {/* banner image, slug/URL, and status.                */}
+        {/* ================================================= */}
+
+        {activeTab === "Page Settings" && (
+          <div className="space-y-6">
+
+            {/* LOCATION */}
+
+            <div className="w-full sm:w-64">
+              <label className="block text-sm font-medium text-black mb-2">
+                Location
+                <span className="text-gray-400 text-xs ml-1">
+                  (Optional)
+                </span>
+              </label>
+
+              {citiesLoading ? (
+                <div className="w-full px-4 py-2.5 border border-black bg-gray-100">
+                  Loading cities...
+                </div>
+              ) : (
+                <select
                   value={
                     formData.basicInfo
-                      .pageTitle
+                      .location || ""
                   }
                   onChange={(e) =>
                     handleInputChange(
                       "basicInfo",
-                      "pageTitle",
+                      "location",
                       e.target.value
                     )
                   }
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-purple-500 text-sm"
+                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
                   disabled={
                     isSubmitting
                   }
-                />
+                >
+                  <option value="">
+                    Generic / All Cities
+                  </option>
 
-                <div className="text-right text-xs text-gray-500 mt-1">
-                  {
-                    formData.basicInfo
-                      .pageTitle
-                      .length
-                  }
-                  /100
-                </div>
-              </div>
-
-              {/* LOCATION */}
-
-              <div className="w-full sm:w-64">
-                <label className="block text-sm font-medium text-black mb-2">
-                  Location
-                  <span className="text-gray-400 text-xs ml-1">
-                    (Optional)
-                  </span>
-                </label>
-
-                {citiesLoading ? (
-                  <div className="w-full px-4 py-2.5 border border-black bg-gray-100">
-                    Loading cities...
-                  </div>
-                ) : (
-                  <select
-                    value={
-                      formData.basicInfo
-                        .location || ""
-                    }
-                    onChange={(e) =>
-                      handleInputChange(
-                        "basicInfo",
-                        "location",
-                        e.target.value
+                  {activeCities.length >
+                    0 &&
+                    activeCities.map(
+                      (city) => (
+                        <option
+                          key={
+                            city._id
+                          }
+                          value={
+                            city._id
+                          }
+                        >
+                          {city.cityName ||
+                            city.name ||
+                            "Unnamed City"}
+                        </option>
                       )
-                    }
-                    className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm bg-white"
-                    disabled={
-                      isSubmitting
-                    }
-                  >
-                    <option value="">
-                      Generic / All Cities
-                    </option>
+                    )}
+                </select>
+              )}
 
-                    {activeCities.length >
-                      0 &&
-                      activeCities.map(
-                        (city) => (
-                          <option
-                            key={
-                              city._id
-                            }
-                            value={
-                              city._id
-                            }
-                          >
-                            {city.cityName ||
-                              city.name ||
-                              "Unnamed City"}
-                          </option>
-                        )
-                      )}
-                  </select>
+              {!citiesLoading &&
+                activeCities.length ===
+                  0 && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    No active cities
+                    found. You can
+                    still create a
+                    generic service
+                    page.
+                  </p>
                 )}
 
-                {!citiesLoading &&
-                  activeCities.length ===
-                    0 && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      No active cities
-                      found. You can
-                      still create a
-                      generic service
-                      page.
-                    </p>
-                  )}
-
-                <div
-                  className={`text-xs mt-2 ${
-                    isGenericPage
-                      ? "text-blue-600"
-                      : "text-purple-600"
-                  }`}
-                >
-                  {isGenericPage
-                    ? "✓ This page will apply to all cities"
-                    : `✓ This page is for ${
-                        selectedCity?.cityName ||
-                        "selected city"
-                      }`}
-                </div>
+              <div
+                className={`text-xs mt-2 ${
+                  isGenericPage
+                    ? "text-blue-600"
+                    : "text-purple-600"
+                }`}
+              >
+                {isGenericPage
+                  ? "✓ This page will apply to all cities"
+                  : `✓ This page is for ${
+                      selectedCity?.cityName ||
+                      "selected city"
+                    }`}
               </div>
             </div>
 
@@ -1465,44 +1622,6 @@ return (
             </div>
 
             {/* ================================================= */}
-            {/* H1 DESCRIPTION */}
-            {/* ================================================= */}
-
-            <div>
-              <label className="block text-sm font-medium text-black mb-2">
-                Description For H1
-              </label>
-
-              <textarea
-                value={
-                  formData.basicInfo
-                    .h1Description
-                }
-                onChange={(e) =>
-                  handleInputChange(
-                    "basicInfo",
-                    "h1Description",
-                    e.target.value
-                  )
-                }
-                rows={6}
-                className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                disabled={
-                  isSubmitting
-                }
-              />
-
-              <div className="text-right text-xs text-gray-500 mt-1">
-                {
-                  formData.basicInfo
-                    .h1Description
-                    .length
-                }
-                /300
-              </div>
-            </div>
-
-            {/* ================================================= */}
             {/* STATUS */}
             {/* ================================================= */}
 
@@ -1560,6 +1679,81 @@ return (
               isSubmitting
             }
           />
+        )}
+
+        {/* ================================================= */}
+        {/* GALLERY */}
+        {/* ================================================= */}
+
+        {activeTab === "Gallery" && (
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-black mb-2">
+                Gallery Section Title
+              </label>
+              <input
+                type="text"
+                value={gallerySectionTitle}
+                onChange={(e) => setGallerySectionTitle(e.target.value)}
+                className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-black mb-2">
+                Upload Images
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleGalleryFilesChange}
+                disabled={isSubmitting}
+                className="text-sm file:mr-4 file:py-2 file:px-4 file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                You can select multiple images. Max 5MB each.
+              </p>
+            </div>
+
+            {galleryItems.length === 0 && (
+              <p className="text-sm text-gray-500">No gallery images added yet.</p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {galleryItems.map((img) => (
+                <div
+                  key={img.id}
+                  className="border border-gray-300 rounded-xl p-3 flex gap-3 relative"
+                >
+                  <img
+                    src={img.url}
+                    alt="Gallery item"
+                    className="w-20 h-20 object-cover rounded border flex-shrink-0"
+                  />
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium mb-1">Caption</label>
+                    <input
+                      type="text"
+                      value={img.caption}
+                      onChange={(e) => updateGalleryCaption(img.id, e.target.value)}
+                      className="w-full px-2 py-1.5 border border-black text-sm"
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeGalleryItem(img.id)}
+                    disabled={isSubmitting}
+                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
         {/* ================================================= */}
@@ -2255,7 +2449,7 @@ return (
       </div>
 
       {/* ================================================== */}
-      {/* FOOTER */}
+      {/* FOOTER — unchanged */}
       {/* ================================================== */}
 
       <div className="border-t px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-end gap-3">
@@ -2309,7 +2503,7 @@ return (
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
               </svg>
- 
+
               {editMode
                 ? "Updating..."
                 : "Creating..."}

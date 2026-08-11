@@ -415,6 +415,12 @@ const AddNewServicePage = ({
 // =========================================================
 // SUCCESS / ERROR
 // =========================================================
+//
+// NOTE: The modal is now closed immediately when the admin
+// clicks Submit (see handleSubmit below) instead of waiting
+// for this success response. This effect's only remaining
+// job is showing the toast + clearing redux state once the
+// request resolves — it no longer needs to call onClose.
 
 useEffect(() => {
   if (error) {
@@ -431,19 +437,10 @@ useEffect(() => {
   toast.success(message);
 
   dispatch(clearServicePagesSuccess());
-
-  if (onClose) {
-    const timer = setTimeout(() => {
-      onClose();
-    }, 800);
-
-    return () => clearTimeout(timer);
-  }
 }, [
   success,
   message,
   dispatch,
-  onClose,
 ]);
 
   // =========================================================
@@ -1091,6 +1088,20 @@ useEffect(() => {
           formDataToSend
         )
       );
+    }
+
+    // =======================================================
+    // CLOSE MODAL IMMEDIATELY
+    // =======================================================
+    //
+    // The admin no longer has to wait for the create/update
+    // request to resolve — the modal closes as soon as Submit
+    // is clicked. The request continues in the background and
+    // any success/error toast still fires from the effects
+    // above once it resolves.
+
+    if (onClose) {
+      onClose();
     }
   };
 

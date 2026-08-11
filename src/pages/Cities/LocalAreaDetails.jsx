@@ -16,6 +16,8 @@ import {
   clearError,
   clearSuccess,
 } from '../../redux/citiesSlice';
+import Breadcrumbs from '../../components/Breadcrumbs';
+
 
 const LocalAreaDetails = () => {
   const location = useLocation();
@@ -197,19 +199,12 @@ const LocalAreaDetails = () => {
             </div>
 
             {/* Breadcrumb */}
-            <div className="flex items-center text-sm text-gray-600">
-              <button
-                onClick={handleBackToCities}
-                className="flex items-center hover:text-black transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                Back to Cities
-              </button>
-              <ChevronRight className="w-4 h-4 mx-2" />
-              <span className="text-black font-medium">
-                {cityName || 'City Details'}
-              </span>
-            </div>
+        <Breadcrumbs
+  items={[
+    { label: 'Cities', path: '/city-management' },
+    { label: cityName || 'City Details' },
+  ]}
+/>
 
             <h1 className="text-[32px] font-semibold text-black">
               {cityName ? `${cityName} - Local Areas` : 'Local Area Management'}

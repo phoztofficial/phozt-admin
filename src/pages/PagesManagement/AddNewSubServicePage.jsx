@@ -18,6 +18,7 @@ import Reviews from "../../components/Page HomePage/ServiceReviews";
 import Faqs from "../../components/Page HomePage/Faqs";
 import RatingSchema from "../../components/Page HomePage/RatingSchema";
 import ServicePricingPackages from "../../components/Page HomePage/ServicePricingPackages";
+import RichTextEditor from "../../components/RichTextEditor";
 
 import {
   createSubService,
@@ -53,6 +54,8 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
   // Page form are intentionally NOT included here — everything
   // else mirrors AddNewServicePage.jsx's tabs/design 1:1.
   // "Gallery" is kept because it is unique to Sub Service pages.
+  //
+  // "Top Searches" tab removed entirely per request.
   const [activeTab, setActiveTab] = useState("Basic Info");
 
   const tabs = [
@@ -66,7 +69,6 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     "Pricing Packages",
     "FAQs",
     "Rating Schema",
-    "Top Searches",
   ];
 
   // =========================================================
@@ -153,8 +155,6 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       })) || [],
 
     reviews: src?.reviews || [],
-
-    topSearches: src?.topSearches || [],
 
     faqs: src?.faqs || [],
 
@@ -484,7 +484,6 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       internalLinks: formData.internalLinks,
       otherVendors: otherVendorsWithoutFiles,
       reviews: formData.reviews,
-      topSearches: formData.topSearches,
       pricingPackages: formData.pricingPackages,
       faqs: formData.faqs,
       ratingSchema: formData.ratingSchema,
@@ -499,10 +498,10 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     if (formData.basicInfo.bannerImageFile) {
       formDataToSend.append("bannerImage", formData.basicInfo.bannerImageFile);
     }
- newGalleryFiles.forEach((img, i) => {
-formDataToSend.append(`gallery_image${i}`, img.file);
-formDataToSend.append(`gallery_caption${i}`, img.caption || "");
-});
+    newGalleryFiles.forEach((img, i) => {
+      formDataToSend.append(`gallery_image${i}`, img.file);
+      formDataToSend.append(`gallery_caption${i}`, img.caption || "");
+    });
 
     // =======================================================
     // PORTFOLIO FILES (same pattern as AddNewServicePage.jsx)
@@ -623,6 +622,9 @@ formDataToSend.append(`gallery_caption${i}`, img.caption || "");
               </div>
 
               {/* SHORT DESCRIPTION */}
+              {/* Now uses the same RichTextEditor as Content's Main
+                  Description, so Bold, line breaks, lists, etc. are
+                  available here too. */}
 
               <div>
                 <label className="block text-sm font-medium text-black mb-2">
@@ -632,11 +634,9 @@ formDataToSend.append(`gallery_caption${i}`, img.caption || "");
                   </span>
                 </label>
 
-                <textarea
+                <RichTextEditor
                   value={formData.description}
-                  onChange={(e) => setField("description", e.target.value)}
-                  rows={3}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
+                  onChange={(value) => setField("description", value)}
                   disabled={isSubmitting}
                 />
               </div>
@@ -731,19 +731,13 @@ formDataToSend.append(`gallery_caption${i}`, img.caption || "");
                   Description For H1
                 </label>
 
-                <textarea
+                <RichTextEditor
                   value={formData.basicInfo.h1Description}
-                  onChange={(e) =>
-                    handleInputChange("basicInfo", "h1Description", e.target.value)
+                  onChange={(value) =>
+                    handleInputChange("basicInfo", "h1Description", value)
                   }
-                  rows={6}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
                   disabled={isSubmitting}
                 />
-
-                <div className="text-right text-xs text-gray-500 mt-1">
-                  {formData.basicInfo.h1Description.length}/300
-                </div>
               </div>
 
               {/* ================================================= */}
@@ -969,40 +963,6 @@ formDataToSend.append(`gallery_caption${i}`, img.caption || "");
               }}
               disabled={isSubmitting}
             />
-          )}
-
-          {/* ================================================= */}
-          {/* TOP SEARCHES */}
-          {/* ================================================= */}
-
-          {activeTab === "Top Searches" && (
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-black mb-2">
-                  Top Searches (Separate with Comma)
-                </label>
-
-                <textarea
-                  value={formData.topSearches.join("\n")}
-                  onChange={(e) => {
-                    const searches = e.target.value
-                      .split("\n")
-                      .map((item) => item.trim())
-                      .filter(Boolean);
-
-                    setFormData((prev) => ({ ...prev, topSearches: searches }));
-                  }}
-                  rows={8}
-                  className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                  disabled={isSubmitting}
-                  placeholder="Enter top searches, one per line"
-                />
-
-                <div className="text-right text-xs text-gray-500 mt-1">
-                  {formData.topSearches.length} searches added
-                </div>
-              </div>
-            </div>
           )}
         </div>
 

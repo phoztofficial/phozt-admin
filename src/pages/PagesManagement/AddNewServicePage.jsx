@@ -1,3 +1,5 @@
+
+
 // [ADMIN]
 // phozt-admin/src/pages/PagesManagement/AddNewServicePage.jsx
 
@@ -128,7 +130,6 @@ const AddNewServicePage = ({
 
     mainVendors: [],
     reviews: [],
-    topSearches: [],
     faqs: [],
 
     ratingSchema: {
@@ -148,6 +149,9 @@ const AddNewServicePage = ({
       packages: [],
     },
 
+    // NOTE: field name kept as `eventPackages` to match the existing
+    // backend data shape — only the tab label / on-screen copy was
+    // renamed to "Service Cards".
     eventPackages: {
       sectionTitle: "",
       description: "",
@@ -168,6 +172,8 @@ const AddNewServicePage = ({
   // =========================================================
   // TABS
   // =========================================================
+  // "Event Packages" relabeled to "Service Cards" per request.
+  // "Top Searches" tab removed entirely per request.
 
   const tabs = [
     "Basic Info",
@@ -180,10 +186,9 @@ const AddNewServicePage = ({
     "Main Vendors",
     "Reviews",
     "Pricing Packages",
-    "Event Packages",
+    "Service Cards",
     "FAQs",
     "Rating Schema",
-    "Top Searches",
   ];
 
   // =========================================================
@@ -387,9 +392,6 @@ const AddNewServicePage = ({
         reviews:
           currentServicePage.reviews || [],
 
-        topSearches:
-          currentServicePage.topSearches || [],
-
         faqs:
           currentServicePage.faqs || [],
 
@@ -413,7 +415,8 @@ const AddNewServicePage = ({
           },
 
         /*
-         * Event packages support both:
+         * Service Cards (stored as `eventPackages` on the record)
+         * supports both:
          *
          * currentServicePage.eventPackages.packages
          *
@@ -599,7 +602,7 @@ const AddNewServicePage = ({
     );
 
   // =========================================================
-  // EVENT PACKAGES
+  // SERVICE CARDS (stored internally as `eventPackages`)
   // =========================================================
 
   const handleEventPackagesFieldChange = (
@@ -926,7 +929,7 @@ const AddNewServicePage = ({
       );
 
     // =======================================================
-    // EVENT PACKAGES
+    // SERVICE CARDS (internal field: eventPackages)
     // =======================================================
 
     const packagesWithArrays =
@@ -1073,9 +1076,6 @@ const AddNewServicePage = ({
 
       reviews:
         formData.reviews,
-
-      topSearches:
-        formData.topSearches,
 
       faqs:
         formData.faqs,
@@ -1884,11 +1884,12 @@ return (
         )}
 
         {/* ================================================= */}
-        {/* EVENT PACKAGES */}
+        {/* SERVICE CARDS (was "Event Packages"; internal field */}
+        {/* name `eventPackages` kept as-is)                    */}
         {/* ================================================= */}
 
         {activeTab ===
-          "Event Packages" && (
+          "Service Cards" && (
           <div className="space-y-6">
 
             {/* SECTION CONTENT */}
@@ -1896,7 +1897,7 @@ return (
             <div className="border border-gray-300 rounded-xl p-4 sm:p-5 space-y-4">
 
               <h3 className="text-lg font-semibold text-black">
-                Event Packages
+                Service Cards
                 Section
               </h3>
 
@@ -1958,8 +1959,7 @@ return (
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
 
               <h3 className="text-lg font-semibold text-black">
-                Event Package
-                Cards
+                Service Cards
               </h3>
 
               <button
@@ -1972,7 +1972,7 @@ return (
                   isSubmitting
                 }
               >
-                + Add Package Card
+                + Add Card
               </button>
             </div>
 
@@ -1982,7 +1982,7 @@ return (
               .packages.length ===
               0 && (
               <p className="text-sm text-gray-500">
-                No package cards
+                No cards
                 added yet.
               </p>
             )}
@@ -2383,68 +2383,6 @@ return (
               isSubmitting
             }
           />
-        )}
-
-        {/* ================================================= */}
-        {/* TOP SEARCHES */}
-        {/* ================================================= */}
-
-        {activeTab ===
-          "Top Searches" && (
-          <div className="space-y-6">
-
-            <div>
-              <label className="block text-sm font-medium text-black mb-2">
-                Top Searches
-                (Separate with
-                Comma)
-              </label>
-
-              <textarea
-                value={
-                  formData.topSearches.join(
-                    "\n"
-                  )
-                }
-                onChange={(e) => {
-                  const searches =
-                    e.target.value
-                      .split("\n")
-                      .map(
-                        (item) =>
-                          item.trim()
-                      )
-                      .filter(
-                        Boolean
-                      );
-
-                  setFormData(
-                    (prev) => ({
-                      ...prev,
-
-                      topSearches:
-                        searches,
-                    })
-                  );
-                }}
-                rows={8}
-                className="w-full px-4 py-2.5 border border-black focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm resize-none"
-                disabled={
-                  isSubmitting
-                }
-                placeholder="Enter top searches, one per line"
-              />
-
-              <div className="text-right text-xs text-gray-500 mt-1">
-                {
-                  formData
-                    .topSearches
-                    .length
-                }{" "}
-                searches added
-              </div>
-            </div>
-          </div>
         )}
       </div>
 

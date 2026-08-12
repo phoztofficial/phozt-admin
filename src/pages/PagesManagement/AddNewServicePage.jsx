@@ -27,7 +27,7 @@ import {
   updateServicePage,
   clearServicePagesError,
   clearServicePagesSuccess,
-  fetchServicePageById, 
+  fetchServicePageById,
   fetchAllServicePages,
 } from "../../redux/servicePageSlice";
 

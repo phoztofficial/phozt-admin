@@ -16,7 +16,7 @@ import {
   clearError,
   clearSuccess,
 } from '../../redux/citiesSlice';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import Breadcrumbs from '../../components/BreadCrumbs';
 
 
 const LocalAreaDetails = () => {

@@ -1,5 +1,3 @@
-
-
 // [ADMIN]
 // phozt-admin/src/pages/PagesManagement/AddNewServicePage.jsx
 
@@ -20,7 +18,6 @@ import Reviews from "../../components/Page HomePage/ServiceReviews";
 import Faqs from "../../components/Page HomePage/Faqs";
 import RatingSchema from "../../components/Page HomePage/RatingSchema";
 import ServicePricingPackages from "../../components/Page HomePage/ServicePricingPackages";
-import ServiceSubServices from "../../components/ServiceSubServices";
 
 import {
   createServicePage,
@@ -128,6 +125,11 @@ const AddNewServicePage = ({
     // Selected Sub-Service IDs
     services: [],
 
+    // Main Links: per-city page URL overrides.
+    // [{ cityId, slugUrl }, ...] — lets the admin send different
+    // cities to different pages from this same service page.
+    mainLinks: [],
+
     mainVendors: [],
     reviews: [],
     faqs: [],
@@ -182,7 +184,7 @@ const AddNewServicePage = ({
     "Gallery",
     "SEO",
     "Internal Links",
-    "Services",
+    "Main Links",
     "Main Vendors",
     "Reviews",
     "Pricing Packages",
@@ -325,6 +327,18 @@ const AddNewServicePage = ({
           .filter(Boolean),
 
         /*
+         * MAIN LINKS — per-city page URL overrides.
+         * Normalized to an array here so older records without
+         * this field don't break the editor UI.
+         */
+
+        mainLinks: Array.isArray(
+          currentServicePage.mainLinks
+        )
+          ? currentServicePage.mainLinks
+          : [],
+
+        /*
          * MAIN VENDORS
          */
 
@@ -422,15 +436,38 @@ const AddNewServicePage = ({
          *
          * and older records where packages were
          * directly stored in currentServicePage.packages
+         *
+         * Each package's `cityLinks` (per-city URL overrides) is
+         * normalized to an array here so older records without
+         * the field don't break the editor UI.
          */
 
         eventPackages:
-          currentServicePage.eventPackages || {
-            sectionTitle: "",
-            description: "",
-            packages:
-              currentServicePage.packages || [],
-          },
+          currentServicePage.eventPackages
+            ? {
+                ...currentServicePage.eventPackages,
+                packages: (
+                  currentServicePage.eventPackages
+                    .packages || []
+                ).map((pkg) => ({
+                  ...pkg,
+                  cityLinks: Array.isArray(pkg.cityLinks)
+                    ? pkg.cityLinks
+                    : [],
+                })),
+              }
+            : {
+                sectionTitle: "",
+                description: "",
+                packages: (
+                  currentServicePage.packages || []
+                ).map((pkg) => ({
+                  ...pkg,
+                  cityLinks: Array.isArray(pkg.cityLinks)
+                    ? pkg.cityLinks
+                    : [],
+                })),
+              },
       });
 
       // Populate gallery separately (existing URLs only — new files
@@ -587,6 +624,48 @@ const AddNewServicePage = ({
   );
 
   // =========================================================
+  // MAIN LINKS — PER-CITY PAGE URL OVERRIDES
+  // =========================================================
+  // Lets the admin send each city to a different page from this
+  // one service page (e.g. a generic page whose "Main Links"
+  // route each city to its own city-specific page).
+
+  const addMainLink = () => {
+    setFormData((prev) => ({
+      ...prev,
+      mainLinks: [
+        ...(prev.mainLinks || []),
+        { cityId: "", slugUrl: "" },
+      ],
+    }));
+  };
+
+  const updateMainLink = (linkIndex, field, value) => {
+    setFormData((prev) => {
+      const links = [...(prev.mainLinks || [])];
+
+      links[linkIndex] = {
+        ...links[linkIndex],
+        [field]: value,
+      };
+
+      return {
+        ...prev,
+        mainLinks: links,
+      };
+    });
+  };
+
+  const removeMainLink = (linkIndex) => {
+    setFormData((prev) => ({
+      ...prev,
+      mainLinks: (prev.mainLinks || []).filter(
+        (_, i) => i !== linkIndex
+      ),
+    }));
+  };
+
+  // =========================================================
   // MAIN VENDORS
   // =========================================================
 
@@ -640,7 +719,8 @@ const AddNewServicePage = ({
             includedServices: "",
             rating: 4.9,
             reviewCount: 230,
-            linkedSlugUrl: "", // which page "Explore Packages" navigates to
+            linkedSlugUrl: "", // default fallback — which page "Explore Packages" navigates to
+            cityLinks: [], // per-city overrides: [{ cityId, slugUrl }, ...]
           },
         ],
       },
@@ -686,6 +766,86 @@ const AddNewServicePage = ({
           ),
       },
     }));
+  };
+
+  // =========================================================
+  // SERVICE CARDS — PER-CITY LINK OVERRIDES
+  // =========================================================
+  // Lets the admin set a different "Explore Packages" URL for
+  // each city, instead of a single link shared by every city
+  // that renders this card. Falls back to `linkedSlugUrl` for
+  // any city without an explicit override.
+
+  const addCityLink = (pkgIndex) => {
+    setFormData((prev) => {
+      const updated = [...prev.eventPackages.packages];
+      const pkg = { ...updated[pkgIndex] };
+
+      pkg.cityLinks = [
+        ...(pkg.cityLinks || []),
+        { cityId: "", slugUrl: "" },
+      ];
+
+      updated[pkgIndex] = pkg;
+
+      return {
+        ...prev,
+        eventPackages: {
+          ...prev.eventPackages,
+          packages: updated,
+        },
+      };
+    });
+  };
+
+  const updateCityLink = (
+    pkgIndex,
+    linkIndex,
+    field,
+    value
+  ) => {
+    setFormData((prev) => {
+      const updated = [...prev.eventPackages.packages];
+      const pkg = { ...updated[pkgIndex] };
+      const links = [...(pkg.cityLinks || [])];
+
+      links[linkIndex] = {
+        ...links[linkIndex],
+        [field]: value,
+      };
+
+      pkg.cityLinks = links;
+      updated[pkgIndex] = pkg;
+
+      return {
+        ...prev,
+        eventPackages: {
+          ...prev.eventPackages,
+          packages: updated,
+        },
+      };
+    });
+  };
+
+  const removeCityLink = (pkgIndex, linkIndex) => {
+    setFormData((prev) => {
+      const updated = [...prev.eventPackages.packages];
+      const pkg = { ...updated[pkgIndex] };
+
+      pkg.cityLinks = (pkg.cityLinks || []).filter(
+        (_, i) => i !== linkIndex
+      );
+
+      updated[pkgIndex] = pkg;
+
+      return {
+        ...prev,
+        eventPackages: {
+          ...prev.eventPackages,
+          packages: updated,
+        },
+      };
+    });
   };
 
   // =========================================================
@@ -931,6 +1091,10 @@ const AddNewServicePage = ({
     // =======================================================
     // SERVICE CARDS (internal field: eventPackages)
     // =======================================================
+    // `cityLinks` rows are only kept when both a city AND a
+    // slug are filled in; slugs are trimmed and stripped of a
+    // leading "/" so they match the same convention used for
+    // `linkedSlugUrl` / `basicInfo.slugUrl` elsewhere.
 
     const packagesWithArrays =
       (
@@ -956,6 +1120,21 @@ const AddNewServicePage = ({
 
         linkedSlugUrl:
           pkg.linkedSlugUrl || "",
+
+        cityLinks:
+          (pkg.cityLinks || [])
+            .filter(
+              (link) =>
+                link.cityId &&
+                link.slugUrl &&
+                link.slugUrl.trim()
+            )
+            .map((link) => ({
+              cityId: link.cityId,
+              slugUrl: link.slugUrl
+                .trim()
+                .replace(/^\//, ""),
+            })),
       }));
 
     // =======================================================
@@ -1070,6 +1249,23 @@ const AddNewServicePage = ({
 
       services:
         formData.services,
+
+      // Per-city page URL overrides — only rows with both a
+      // city and a slug are kept; slugs are trimmed and stripped
+      // of a leading "/" for consistency with other slug fields.
+      mainLinks: (formData.mainLinks || [])
+        .filter(
+          (link) =>
+            link.cityId &&
+            link.slugUrl &&
+            link.slugUrl.trim()
+        )
+        .map((link) => ({
+          cityId: link.cityId,
+          slugUrl: link.slugUrl
+            .trim()
+            .replace(/^\//, ""),
+        })),
 
       otherVendors:
         otherVendorsWithoutFiles,
@@ -1795,18 +1991,110 @@ return (
         {/* SERVICES */}
         {/* ================================================= */}
 
-        {activeTab === "Services" && (
-          <ServiceSubServices
-            servicesData={
-              formData.services
-            }
-            onUpdate={
-              handleServicesUpdate
-            }
-            disabled={
-              isSubmitting
-            }
-          />
+        {activeTab === "Main Links" && (
+          <div className="space-y-8">
+
+            {/* ================================================= */}
+            {/* PER-CITY PAGE URLS                                 */}
+            {/* ================================================= */}
+            {/* Lets the admin send each city to a different page  */}
+            {/* URL from this same service page.                   */}
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <div>
+                  <h3 className="text-sm font-medium text-black">
+                    City Page URLs
+                  </h3>
+                  <p className="text-xs text-gray-400">
+                    Give each city its own page URL
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={addMainLink}
+                  className="text-xs px-3 py-1 border border-black rounded hover:bg-gray-50"
+                  disabled={isSubmitting}
+                >
+                  + Add City Link
+                </button>
+              </div>
+
+              {(formData.mainLinks || []).length === 0 && (
+                <p className="text-sm text-gray-500">
+                  No city links added yet.
+                </p>
+              )}
+
+              <div className="space-y-2">
+                {(formData.mainLinks || []).map(
+                  (link, linkIndex) => (
+                    <div
+                      key={linkIndex}
+                      className="flex items-center gap-2"
+                    >
+                      {/* CITY DROPDOWN */}
+                      <select
+                        value={link.cityId || ""}
+                        onChange={(e) =>
+                          updateMainLink(
+                            linkIndex,
+                            "cityId",
+                            e.target.value
+                          )
+                        }
+                        className="w-1/2 px-3 py-2 border border-black text-sm bg-white"
+                        disabled={isSubmitting}
+                      >
+                        <option value="">
+                          — Select city —
+                        </option>
+
+                        {activeCities.map((city) => (
+                          <option
+                            key={city._id}
+                            value={city._id}
+                          >
+                            {city.cityName ||
+                              city.name ||
+                              "Unnamed City"}
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* URL INPUT */}
+                      <input
+                        type="text"
+                        placeholder="/best-photographer-marathalli"
+                        value={link.slugUrl || ""}
+                        onChange={(e) =>
+                          updateMainLink(
+                            linkIndex,
+                            "slugUrl",
+                            e.target.value
+                          )
+                        }
+                        className="w-1/2 px-3 py-2 border border-black text-sm placeholder:text-gray-400"
+                        disabled={isSubmitting}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          removeMainLink(linkIndex)
+                        }
+                        className="text-red-500 text-xs hover:underline whitespace-nowrap flex-shrink-0"
+                        disabled={isSubmitting}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
         )}
 
         {/* ================================================= */}
@@ -2273,13 +2561,13 @@ return (
                     </div>
                   </div>
 
-                  {/* EXPLORE PACKAGES LINK */}
+                  {/* EXPLORE PACKAGES LINK — DEFAULT / FALLBACK */}
 
                   <div>
                     <label className="block text-sm font-medium mb-1">
                       "Explore Packages" Links To
                       <span className="text-gray-400 text-xs ml-1">
-                        (which page this card's button opens)
+                        (default — used when no city-specific link below matches)
                       </span>
                     </label>
 
@@ -2317,11 +2605,161 @@ return (
 
                     {!pkg.linkedSlugUrl && (
                       <p className="text-xs text-amber-600 mt-1">
-                        No page linked — the button will be
-                        disabled on the live site until you
+                        No default page linked — the button will be
+                        disabled on the live site for any city
+                        without a specific link below, until you
                         pick one.
                       </p>
                     )}
+                  </div>
+
+                  {/* ================================================= */}
+                  {/* EXPLORE PACKAGES LINK — PER-CITY OVERRIDES        */}
+                  {/* ================================================= */}
+                  {/* Lets the admin point this card's "Explore        */}
+                  {/* Packages" button to a DIFFERENT slug/URL for      */}
+                  {/* each city. Any city without an override here      */}
+                  {/* falls back to the default link above.             */}
+
+                  <div className="border-t pt-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-sm font-medium text-black">
+                        City-Specific Links
+                        <span className="text-gray-400 text-xs ml-1">
+                          (overrides the default link above for that city)
+                        </span>
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          addCityLink(index)
+                        }
+                        className="text-xs px-3 py-1 border border-black rounded hover:bg-gray-50"
+                        disabled={
+                          isSubmitting
+                        }
+                      >
+                        + Add City Link
+                      </button>
+                    </div>
+
+                    {(pkg.cityLinks || [])
+                      .length === 0 && (
+                      <p className="text-xs text-gray-500">
+                        No city-specific
+                        links yet — the
+                        default link
+                        above is used
+                        for every city.
+                      </p>
+                    )}
+
+                    <div className="space-y-2">
+                      {(
+                        pkg.cityLinks || []
+                      ).map(
+                        (
+                          link,
+                          linkIndex
+                        ) => (
+                          <div
+                            key={
+                              linkIndex
+                            }
+                            className="flex items-center gap-2"
+                          >
+                            {/* CITY DROPDOWN */}
+                            <select
+                              value={
+                                link.cityId ||
+                                ""
+                              }
+                              onChange={(
+                                e
+                              ) =>
+                                updateCityLink(
+                                  index,
+                                  linkIndex,
+                                  "cityId",
+                                  e.target
+                                    .value
+                                )
+                              }
+                              className="w-1/2 px-3 py-2 border border-black text-sm bg-white"
+                              disabled={
+                                isSubmitting
+                              }
+                            >
+                              <option value="">
+                                — Select
+                                city —
+                              </option>
+
+                              {activeCities.map(
+                                (
+                                  city
+                                ) => (
+                                  <option
+                                    key={
+                                      city._id
+                                    }
+                                    value={
+                                      city._id
+                                    }
+                                  >
+                                    {city.cityName ||
+                                      city.name ||
+                                      "Unnamed City"}
+                                  </option>
+                                )
+                              )}
+                            </select>
+
+                            {/* URL INPUT */}
+                            <input
+                              type="text"
+                              placeholder="/best-photographer-marathalli"
+                              value={
+                                link.slugUrl ||
+                                ""
+                              }
+                              onChange={(
+                                e
+                              ) =>
+                                updateCityLink(
+                                  index,
+                                  linkIndex,
+                                  "slugUrl",
+                                  e.target
+                                    .value
+                                )
+                              }
+                              className="w-1/2 px-3 py-2 border border-black text-sm placeholder:text-gray-400"
+                              disabled={
+                                isSubmitting
+                              }
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                removeCityLink(
+                                  index,
+                                  linkIndex
+                                )
+                              }
+                              className="text-red-500 text-xs hover:underline whitespace-nowrap flex-shrink-0"
+                              disabled={
+                                isSubmitting
+                              }
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )
+                      )}
+                    </div>
                   </div>
                 </div>
               )

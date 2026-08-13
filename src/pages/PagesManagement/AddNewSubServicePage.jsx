@@ -75,14 +75,16 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
   // FORM DATA
   // =========================================================
 
-  // Card fields (category, eventCount, duration, startingPrice,
+  // Card fields (eventCount, duration, startingPrice,
   // includedServices, rating, buttonTitle, buttonUrl, image) are
   // kept in state — not rendered anywhere in this form — purely so
   // submitting never blanks out the existing card. The card itself
   // is managed elsewhere (storefront card UI).
+  //
+  // NOTE: `category` has been removed entirely — it was never
+  // rendered as a visible field and is no longer sent to the API.
   const buildFormData = (src) => ({
     title: src?.title || "",
-    category: src?.category || "GENERAL",
     description: src?.description || "",
     eventCount: src?.eventCount || "",
     duration: src?.duration || "",
@@ -540,7 +542,6 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
 
     const dataToSend = {
       title: formData.title.trim(),
-      category: formData.category,
       description: formData.description,
       eventCount: formData.eventCount,
       duration: formData.duration,

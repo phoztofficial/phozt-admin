@@ -185,11 +185,16 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       url: img.url,
       caption: img.caption || "",
       file: null,
+      replacedExistingUrl: null,
     }))
   );
   const [gallerySectionTitle, setGallerySectionTitle] = useState(
     existing?.gallery?.sectionTitle || "Gallery"
   );
+
+  // Drag-to-reorder state for the Gallery tab
+  const [draggedIndex, setDraggedIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
 
   // =========================================================
   // SUCCESS / ERROR
@@ -241,6 +246,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
         url: img.url,
         caption: img.caption || "",
         file: null,
+        replacedExistingUrl: null,
       }))
     );
     setGallerySectionTitle(existing?.gallery?.sectionTitle || "Gallery");
@@ -357,6 +363,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
         url: URL.createObjectURL(file),
         caption: "",
         file,
+        replacedExistingUrl: null,
       });
     }
     if (valid.length) setGalleryItems((prev) => [...prev, ...valid]);
@@ -373,6 +380,65 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     setGalleryItems((prev) => prev.filter((img) => img.id !== id));
   };
 
+  // REPLACE an existing gallery image in place — keeps its position
+  // and caption, just swaps the picture. `replacedExistingUrl` is
+  // carried along so the backend can (optionally) clean up the old
+  // Cloudinary asset once the new one is uploaded.
+  const replaceGalleryItem = (id, file) => {
+    if (!VALID_IMAGE_TYPES.includes(file.type)) {
+      toast.error(`"${file.name}" is not a valid image type`);
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.error(`"${file.name}" exceeds 5MB`);
+      return;
+    }
+    setGalleryItems((prev) =>
+      prev.map((img) =>
+        img.id === id
+          ? {
+              ...img,
+              url: URL.createObjectURL(file), // local preview only
+              file,
+              replacedExistingUrl: img.file ? img.replacedExistingUrl : img.url,
+            }
+          : img
+      )
+    );
+  };
+
+  // DRAG & DROP REORDER (native HTML5 DnD — no extra dependency)
+  const handleDragStart = (index) => {
+    if (isSubmitting) return;
+    setDraggedIndex(index);
+  };
+
+  const handleDragOver = (e, index) => {
+    e.preventDefault();
+    if (index !== dragOverIndex) setDragOverIndex(index);
+  };
+
+  const handleDrop = (index) => {
+    if (draggedIndex === null || draggedIndex === index) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+    setGalleryItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(draggedIndex, 1);
+      next.splice(index, 0, moved);
+      return next;
+    });
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
   // =========================================================
   // SUBMIT
   // =========================================================
@@ -384,11 +450,45 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       return;
     }
 
-    const existingGalleryImages = galleryItems
-      .filter((img) => !img.file)
-      .map((img) => ({ url: img.url, caption: img.caption }));
+    // =======================================================
+    // GALLERY — ORDERED MANIFEST
+    //
+    // galleryItems is the single source of truth for order (drag
+    // & drop reorders this array directly). Each entry becomes
+    // either an "existing" reference (unchanged image) or a "new"
+    // reference (brand-new upload OR a replacement for an existing
+    // image) pointing at a FormData field name below.
+    //
+    // NOTE: this replaces the old approach of sending existing
+    // images and new files as two separate, unordered groups —
+    // that approach silently lost order/replacements. The backend
+    // must read gallery.order (not gallery.images) and rebuild the
+    // final images[] array by walking this list in sequence,
+    // uploading each referenced file field to Cloudinary as it
+    // goes, and substituting the resulting URL into that slot.
+    // =======================================================
 
-    const newGalleryFiles = galleryItems.filter((img) => img.file);
+    const galleryFilesToSend = [];
+    let newFileCounter = 0;
+
+    const galleryManifest = galleryItems.map((img) => {
+      if (img.file) {
+        const fieldName = `gallery_image${newFileCounter}`;
+        galleryFilesToSend.push({ fieldName, file: img.file });
+        newFileCounter += 1;
+        return {
+          type: "new",
+          fieldName,
+          caption: img.caption || "",
+          replacesUrl: img.replacedExistingUrl || null,
+        };
+      }
+      return {
+        type: "existing",
+        url: img.url,
+        caption: img.caption || "",
+      };
+    });
 
     // =======================================================
     // MAIN VENDORS (same normalization as AddNewServicePage.jsx)
@@ -477,7 +577,9 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
 
       gallery: {
         sectionTitle: gallerySectionTitle,
-        images: existingGalleryImages, // new files appended by backend after upload
+        // Ordered list — backend rebuilds gallery.images[] by
+        // walking this array in sequence (see note above).
+        order: galleryManifest,
       },
 
       seo: formData.seo,
@@ -498,9 +600,9 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     if (formData.basicInfo.bannerImageFile) {
       formDataToSend.append("bannerImage", formData.basicInfo.bannerImageFile);
     }
-    newGalleryFiles.forEach((img, i) => {
-      formDataToSend.append(`gallery_image${i}`, img.file);
-      formDataToSend.append(`gallery_caption${i}`, img.caption || "");
+
+    galleryFilesToSend.forEach(({ fieldName, file }) => {
+      formDataToSend.append(fieldName, file);
     });
 
     // =======================================================
@@ -834,18 +936,46 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
                 <p className="text-sm text-gray-500">No gallery images added yet.</p>
               )}
 
+              {galleryItems.length > 1 && (
+                <p className="text-xs text-gray-500">
+                  Drag the ⋮⋮ handle on a card to reorder images.
+                </p>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {galleryItems.map((img) => (
+                {galleryItems.map((img, index) => (
                   <div
                     key={img.id}
-                    className="border border-gray-300 rounded-xl p-3 flex gap-3 relative"
+                    draggable={!isSubmitting}
+                    onDragStart={() => handleDragStart(index)}
+                    onDragOver={(e) => handleDragOver(e, index)}
+                    onDrop={() => handleDrop(index)}
+                    onDragEnd={handleDragEnd}
+                    className={`border rounded-xl p-3 flex gap-3 relative cursor-move transition
+                      ${
+                        dragOverIndex === index
+                          ? "border-purple-500 border-2 bg-purple-50"
+                          : "border-gray-300"
+                      }
+                      ${draggedIndex === index ? "opacity-40" : ""}`}
                   >
+                    {/* DRAG HANDLE */}
+                    <div
+                      className="flex flex-col justify-center text-gray-400 select-none px-1"
+                      title="Drag to reorder"
+                    >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M7 4a1 1 0 11-2 0 1 1 0 012 0zM7 10a1 1 0 11-2 0 1 1 0 012 0zM7 16a1 1 0 11-2 0 1 1 0 012 0zM15 4a1 1 0 11-2 0 1 1 0 012 0zM15 10a1 1 0 11-2 0 1 1 0 012 0zM15 16a1 1 0 11-2 0 1 1 0 012 0z" />
+                      </svg>
+                    </div>
+
                     <img
                       src={img.url}
                       alt="Gallery item"
                       className="w-20 h-20 object-cover rounded border flex-shrink-0"
                     />
-                    <div className="flex-1">
+
+                    <div className="flex-1 min-w-0">
                       <label className="block text-xs font-medium mb-1">Caption</label>
                       <input
                         type="text"
@@ -854,7 +984,24 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
                         className="w-full px-2 py-1.5 border border-black text-sm"
                         disabled={isSubmitting}
                       />
+
+                      {/* REPLACE */}
+                      <label className="inline-block mt-2 text-xs font-medium text-purple-600 cursor-pointer hover:underline">
+                        Replace image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={isSubmitting}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) replaceGalleryItem(img.id, file);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
                     </div>
+
                     <button
                       type="button"
                       onClick={() => removeGalleryItem(img.id)}
@@ -1034,4 +1181,4 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
   );
 };
 
-export default AddNewSubServicePage; 
+export default AddNewSubServicePage;

@@ -1,7 +1,7 @@
 // [ADMIN]
 // phozt-admin/src/pages/PagesManagement/AddNewSubServicePage.jsx
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
@@ -29,6 +29,11 @@ import {
 
 const VALID_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
+// Small unique-id helper — avoids Date.now() collisions when
+// multiple files are selected in the same gallery upload batch.
+const makeId = (prefix) =>
+  `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 
 const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }) => {
   const dispatch = useDispatch();
@@ -178,18 +183,19 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     },
   });
 
-  const [formData, setFormData] = useState(buildFormData(existing));
-
-  // Gallery — kept separate since it mixes existing URLs + new File objects
-  const [galleryItems, setGalleryItems] = useState(
-    (existing?.gallery?.images || []).map((img, i) => ({
+  const buildGalleryItems = (src) =>
+    (src?.gallery?.images || []).map((img, i) => ({
       id: `existing-${i}`,
       url: img.url,
       caption: img.caption || "",
       file: null,
       replacedExistingUrl: null,
-    }))
-  );
+    }));
+
+  const [formData, setFormData] = useState(buildFormData(existing));
+
+  // Gallery — kept separate since it mixes existing URLs + new File objects
+  const [galleryItems, setGalleryItems] = useState(buildGalleryItems(existing));
   const [gallerySectionTitle, setGallerySectionTitle] = useState(
     existing?.gallery?.sectionTitle || "Gallery"
   );
@@ -219,42 +225,84 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
   }, [success]);
 
   // =========================================================
-  // RE-SYNC formData WHEN `existing` LOADS/CHANGES
+  // RE-SYNC formData WHEN `existing` FIRST BECOMES AVAILABLE
   //
-  // FIX: formData was previously initialized ONLY from the
+  // FIX (v1): formData was previously initialized ONLY from the
   // useState(...) call above, which runs exactly once on the
   // component's first render. If this modal opens in edit mode
-  // before `subServices` has finished loading into Redux (very
-  // common — e.g. modal opens right as the page mounts, or right
-  // after clicking "Edit" before the store has synced), `existing`
+  // before `subServices` has finished loading into Redux, `existing`
   // is `undefined` at that first render and every nested field
-  // (content, gallery, pricingPackages, etc.) silently initializes
-  // as empty — with nothing to catch it up later. Saving from that
-  // state then overwrites the real record with blanks.
+  // silently initializes as empty, with nothing to catch it up later.
   //
-  // This effect re-populates formData/galleryItems/gallerySectionTitle
-  // any time `existing` becomes available or changes, so the form
-  // always reflects the actual saved record before the user edits it.
+  // FIX (v2 — this version): the original re-fix re-ran this effect
+  // on ANY change to `existing`. Because `existing` is recomputed via
+  // `.find()` on every render, it gets a brand-new object reference
+  // whenever the `subServices` array in Redux changes for ANY reason
+  // (e.g. a background refetch/poll, another record being edited
+  // elsewhere, a websocket update) — not just when this record first
+  // loads. That caused the form to be silently overwritten with
+  // server data while the user was actively typing, discarding their
+  // unsaved edits.
+  //
+  // The fix: only ever hydrate the form from `existing` ONCE, the
+  // first time it becomes available after the modal opens. We track
+  // that with a ref instead of relying on `existing`'s identity.
+  // If the user needs "load latest from server" behavior later,
+  // that should be an explicit action (e.g. a "Reload" button), not
+  // an automatic effect.
   // =========================================================
 
+  const hydratedRef = useRef(false);
+
   useEffect(() => {
-    if (!editMode || !existing) return;
+    // Reset the guard whenever we start editing a different record
+    // (or leave edit mode), so switching records still hydrates once.
+    hydratedRef.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMode, subServiceId]);
+
+  useEffect(() => {
+    if (!editMode || !existing || hydratedRef.current) return;
+
+    hydratedRef.current = true;
 
     setFormData(buildFormData(existing));
-
-    setGalleryItems(
-      (existing?.gallery?.images || []).map((img, i) => ({
-        id: `existing-${i}`,
-        url: img.url,
-        caption: img.caption || "",
-        file: null,
-        replacedExistingUrl: null,
-      }))
-    );
+    setGalleryItems(buildGalleryItems(existing));
     setGallerySectionTitle(existing?.gallery?.sectionTitle || "Gallery");
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existing]);
+
+  // =========================================================
+  // CLEAN UP BLOB URLS ON UNMOUNT
+  //
+  // Every URL.createObjectURL() call (banner upload, gallery
+  // upload, gallery replace) allocates a blob URL that the
+  // browser holds in memory until explicitly revoked. Track every
+  // blob URL we create and revoke any still-outstanding ones when
+  // the modal closes.
+  // =========================================================
+
+  const blobUrlsRef = useRef(new Set());
+
+  const trackBlobUrl = (url) => {
+    blobUrlsRef.current.add(url);
+    return url;
+  };
+
+  const releaseBlobUrl = (url) => {
+    if (url && blobUrlsRef.current.has(url)) {
+      URL.revokeObjectURL(url);
+      blobUrlsRef.current.delete(url);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      blobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      blobUrlsRef.current.clear();
+    };
+  }, []);
 
   // =========================================================
   // GENERIC INPUT HANDLER (same pattern as AddNewServicePage.jsx)
@@ -326,22 +374,44 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
     }
 
     try {
-      const previewUrl = URL.createObjectURL(file);
+      const previewUrl = trackBlobUrl(URL.createObjectURL(file));
 
-      setFormData((prev) => ({
-        ...prev,
-        basicInfo: {
-          ...prev.basicInfo,
-          bannerImage: previewUrl,
-          bannerImageFile: file,
-        },
-      }));
+      setFormData((prev) => {
+        // Release the previous banner blob (if any) now that it's replaced
+        if (prev.basicInfo.bannerImageFile) {
+          releaseBlobUrl(prev.basicInfo.bannerImage);
+        }
+        return {
+          ...prev,
+          basicInfo: {
+            ...prev.basicInfo,
+            bannerImage: previewUrl,
+            bannerImageFile: file,
+          },
+        };
+      });
 
       toast.success("Banner image ready for upload");
     } catch (uploadError) {
       toast.error("Failed to process banner image");
       console.error("Banner upload error:", uploadError);
     }
+  };
+
+  const removeBannerImage = () => {
+    setFormData((prev) => {
+      if (prev.basicInfo.bannerImageFile) {
+        releaseBlobUrl(prev.basicInfo.bannerImage);
+      }
+      return {
+        ...prev,
+        basicInfo: {
+          ...prev.basicInfo,
+          bannerImage: "",
+          bannerImageFile: null,
+        },
+      };
+    });
   };
 
   // =========================================================
@@ -361,8 +431,8 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
         continue;
       }
       valid.push({
-        id: `new-${Date.now()}-${file.name}`,
-        url: URL.createObjectURL(file),
+        id: makeId("new"),
+        url: trackBlobUrl(URL.createObjectURL(file)),
         caption: "",
         file,
         replacedExistingUrl: null,
@@ -379,7 +449,11 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
   };
 
   const removeGalleryItem = (id) => {
-    setGalleryItems((prev) => prev.filter((img) => img.id !== id));
+    setGalleryItems((prev) => {
+      const target = prev.find((img) => img.id === id);
+      if (target?.file) releaseBlobUrl(target.url);
+      return prev.filter((img) => img.id !== id);
+    });
   };
 
   // REPLACE an existing gallery image in place — keeps its position
@@ -396,16 +470,20 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       return;
     }
     setGalleryItems((prev) =>
-      prev.map((img) =>
-        img.id === id
-          ? {
-              ...img,
-              url: URL.createObjectURL(file), // local preview only
-              file,
-              replacedExistingUrl: img.file ? img.replacedExistingUrl : img.url,
-            }
-          : img
-      )
+      prev.map((img) => {
+        if (img.id !== id) return img;
+
+        // If we're replacing an already-locally-swapped image, release
+        // its previous blob preview before creating a new one.
+        if (img.file) releaseBlobUrl(img.url);
+
+        return {
+          ...img,
+          url: trackBlobUrl(URL.createObjectURL(file)), // local preview only
+          file,
+          replacedExistingUrl: img.file ? img.replacedExistingUrl : img.url,
+        };
+      })
     );
   };
 
@@ -725,7 +803,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
               </div>
 
               {/* SHORT DESCRIPTION */}
-              {/* Now uses the same RichTextEditor as Content's Main
+              {/* Uses the same RichTextEditor as Content's Main
                   Description, so Bold, line breaks, lists, etc. are
                   available here too. */}
 
@@ -778,16 +856,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
 
                       <button
                         type="button"
-                        onClick={() => {
-                          setFormData((prev) => ({
-                            ...prev,
-                            basicInfo: {
-                              ...prev.basicInfo,
-                              bannerImage: "",
-                              bannerImageFile: null,
-                            },
-                          }));
-                        }}
+                        onClick={removeBannerImage}
                         className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
                       >
                         ×

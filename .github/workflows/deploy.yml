@@ -1,32 +1,121 @@
-name: Deploy Admin
+
+name: Deploy Admin Production
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phozt-admin-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
 
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Build Admin ARM64 image
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$VITE_API_URL"
+          test "$(uname -m)" = "aarch64"
+
+          docker build \
+            --platform linux/arm64 \
+            --build-arg VITE_API_URL="$VITE_API_URL" \
+            -t "phozt-admin:${GITHUB_SHA}" .
+
+      - name: Save Docker image
+        run: |
+          docker save "phozt-admin:${GITHUB_SHA}" |
+            gzip -1 > admin-image.tar.gz
+
+      - name: Transfer image to EC2
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
+        run: |
+          scp -i ~/.ssh/id_deploy \
+            -o StrictHostKeyChecking=yes \
+            admin-image.tar.gz \
+            "$USER@$HOST:/tmp/phozt-admin-${GITHUB_SHA}.tar.gz"
+
       - name: Deploy Admin
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            cd /opt/phozt/admin
+        env:
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy \
+            -o StrictHostKeyChecking=yes \
+            "$USER@$HOST" \
+            "bash -s -- '${GITHUB_SHA}'" <<'REMOTE'
+          set -euo pipefail
 
-            git fetch origin
-            git reset --hard origin/main
+          SHA="$1"
+          cd /opt/phozt/infra
 
-            cat > .env.production << EOF
-            VITE_API_URL=${{ secrets.VITE_API_URL }}
-            EOF
+          IMAGE="/tmp/phozt-admin-${SHA}.tar.gz"
 
-            cd /opt/phozt/infra
+          test -s "$IMAGE"
+          gzip -dc "$IMAGE" | docker load
+          docker image inspect "phozt-admin:$SHA" >/dev/null
 
-            docker compose build admin
-            docker compose up -d admin
+          OLD_TAG=$(sed -n 's/^ADMIN_TAG=//p' .env)
+          OLD_TAG="${OLD_TAG:-initial}"
+
+          cp -p .env .env.admin.rollback
+
+          rollback() {
+            cp .env.admin.rollback .env
+            if [ "$OLD_TAG" != "initial" ]; then
+              docker compose up -d --no-deps admin
+            fi
+          }
+
+          trap rollback ERR
+
+          sed -i \
+            "s/^ADMIN_TAG=.*/ADMIN_TAG=$SHA/" .env
+
+          docker compose up -d --no-deps admin
+
+          sleep 10
+
+          CONTAINER_ID=$(docker compose ps -q admin)
+          test -n "$CONTAINER_ID"
+
+          test "$(docker inspect \
+            -f '{{.State.Running}}' "$CONTAINER_ID")" = "true"
+
+          trap - ERR
+
+          rm -f "$IMAGE" .env.admin.rollback
+          echo "Admin deployment successful"
+          REMOTE
+
+      - name: Cleanup
+        if: always()
+        run: |
+          rm -f admin-image.tar.gz ~/.ssh/id_deploy

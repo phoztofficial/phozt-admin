@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import link from './../../assets/Icons/link.png';
 import { useDispatch, useSelector } from 'react-redux';
@@ -86,7 +87,7 @@ const NeededtoKnow = () => {
               className="w-full text-[14px] font-semibold placeholder:text-gray-400 outline-none px-3 py-2"
             />
             <img
-              src={link}
+              src={resolveImageUrl(link)}
               alt="link"
               className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4"
             />
@@ -120,7 +121,7 @@ const NeededtoKnow = () => {
                 <div key={index} className="border border-gray-200 rounded p-3 hover:shadow-sm transition-shadow">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <img src={link} alt="link" className="w-4 h-4" />
+                      <img src={resolveImageUrl(link)} alt="link" className="w-4 h-4" />
                       <span className="text-[14px] font-medium">{itemLabel}</span>
                     </div>
                     <button

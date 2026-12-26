@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -437,7 +438,7 @@ const HomePages = () => {
                                     disabled={loading}
                                   >
                                     <img
-                                      src={edit}
+                                      src={resolveImageUrl(edit)}
                                       alt="Edit"
                                       className="w-4 h-4"
                                     />
@@ -449,7 +450,7 @@ const HomePages = () => {
                                     disabled={loading}
                                   >
                                     <img
-                                      src={deletee}
+                                      src={resolveImageUrl(deletee)}
                                       alt="Delete"
                                       className="w-4 h-4"
                                     />

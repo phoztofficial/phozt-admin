@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -352,7 +353,7 @@ const VendorMain = () => {
                           >
                             <div className="w-6 h-6 mb-3">
                               <img
-                                src={serviceImage}
+                                src={resolveImageUrl(serviceImage)}
                                 alt={service.title}
                                 className="w-full h-full object-contain"
                               />

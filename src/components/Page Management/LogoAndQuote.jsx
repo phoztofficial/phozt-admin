@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import uploadImg from './../../assets/Icons/uploadImg.png';
 import tag from '../../assets/Icons/tag.png'; 
@@ -85,7 +86,7 @@ const LogoAndQuote = () => {
         {logoPreview && (
           <div className="mb-3">
             <img 
-              src={logoPreview} 
+              src={resolveImageUrl(logoPreview)} 
               alt="Logo preview" 
               className="w-32 h-32 object-contain border border-gray-300 rounded"
             />
@@ -93,7 +94,7 @@ const LogoAndQuote = () => {
         )}
         
         <div className="flex items-center gap-2 px-3 py-2 border border-black bg-white">
-          <img src={uploadImg} alt="upload" className="w-4 h-4" />
+          <img src={resolveImageUrl(uploadImg)} alt="upload" className="w-4 h-4" />
           <input
             type="file"
             accept="image/*"
@@ -108,7 +109,7 @@ const LogoAndQuote = () => {
           Quote
         </label>
         <div className="flex items-center gap-2 px-3 py-2 border border-black bg-white">
-          <img src={tag} alt="tag" className="w-4 h-4" />
+          <img src={resolveImageUrl(tag)} alt="tag" className="w-4 h-4" />
           <input
             type="text"
             value={quote}

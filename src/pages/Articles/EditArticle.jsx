@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // import React, { useState } from 'react';
 // import { Search, Bold, Italic, Underline, List, ListOrdered, Link, Image, Plus } from 'lucide-react';
 // import Sidebar from '../../components/Sidebar';
@@ -533,7 +534,7 @@ const EditArticle = () => {
               {imagePreview && (
                 <div className="mb-3">
                   <img
-                    src={imagePreview}
+                    src={resolveImageUrl(imagePreview)}
                     alt="Preview"
                     className="w-48 h-32 object-cover border"
                   />

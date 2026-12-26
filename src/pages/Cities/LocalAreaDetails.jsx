@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // pages/Cities/LocalAreaDetails.jsx
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -287,7 +288,7 @@ const LocalAreaDetails = () => {
                     <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                       <span>City</span>
                       <img
-                        src={city1}
+                        src={resolveImageUrl(city1)}
                         alt="city icon"
                         className="w-10 h-10 object-contain"
                       />
@@ -301,7 +302,7 @@ const LocalAreaDetails = () => {
                     <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                       <span>Local Areas</span>
                       <img
-                        src={city1}
+                        src={resolveImageUrl(city1)}
                         alt="city icon"
                         className="w-10 h-10 object-contain"
                       />
@@ -432,7 +433,7 @@ const LocalAreaDetails = () => {
                                   title="Edit Area"
                                 >
                                   <img
-                                    src={edit1}
+                                    src={resolveImageUrl(edit1)}
                                     alt="Edit"
                                     className="w-4 h-4 object-contain"
                                   />
@@ -443,7 +444,7 @@ const LocalAreaDetails = () => {
                                   title="Delete Area"
                                 >
                                   <img
-                                    src={delete1}
+                                    src={resolveImageUrl(delete1)}
                                     alt="Delete"
                                     className="w-4 h-4 object-contain"
                                   />

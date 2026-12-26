@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/components/Page Management/Logosettings.jsx
 
 import React, { useState, useEffect } from "react";
@@ -126,7 +127,7 @@ const LogoSettingsTab = () => {
             <div className="border border-gray-300 w-80 h-24 flex items-center justify-center bg-gray-50">
               {logoPreview ? (
                 <img 
-                  src={logoPreview} 
+                  src={resolveImageUrl(logoPreview)} 
                   alt="Site Logo" 
                   className="max-w-full max-h-full object-contain"
                 />
@@ -204,7 +205,7 @@ const LogoSettingsTab = () => {
             </label>
             <label className="flex items-center gap-2 px-3 py-2 border border-black bg-white cursor-pointer">
               <img
-                src={uploadImg}
+                src={resolveImageUrl(uploadImg)}
                 alt="Upload Icon"
                 className="w-4 h-4 text-gray-600"
               />

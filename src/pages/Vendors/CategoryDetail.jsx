@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // import React, { useState, useEffect } from 'react';
 // import { Search, Users, Phone, Mail, Building } from 'lucide-react';
 // import { useNavigate, useLocation } from 'react-router-dom';
@@ -299,7 +300,7 @@
 //                   onClick={handleExportReport}
 //                   className="flex items-center gap-2 px-4 py-2 border border-black bg-white hover:bg-gray-100 text-sm font-medium"
 //                 >
-//                   <img src={exportt} alt="export" className="w-4 h-4" />
+//                   <img src={resolveImageUrl(exportt)} alt="export" className="w-4 h-4" />
 //                   Export Report
 //                 </button>
 //                 <button
@@ -339,7 +340,7 @@
 //                     >
 //                       <div className="w-6 h-6 mb-3 flex items-center justify-center">
 //                         <img
-//                           src={card.image}
+//                           src={resolveImageUrl(card.image)}
 //                           alt="icon"
 //                           className="w-5 h-5 object-contain"
 //                         />
@@ -491,7 +492,7 @@
 //                                     title="Edit Vendor"
 //                                   >
 //                                     <img
-//                                       src={edit1}
+//                                       src={resolveImageUrl(edit1)}
 //                                       alt="Edit"
 //                                       className="w-4 h-4 object-contain"
 //                                     />
@@ -502,7 +503,7 @@
 //                                     title="View Profile"
 //                                   >
 //                                     <img
-//                                       src={profile}
+//                                       src={resolveImageUrl(profile)}
 //                                       alt="Profile"
 //                                       className="w-4 h-4 object-contain"
 //                                     />
@@ -862,7 +863,7 @@ const CategoryDetail = () => {
                   onClick={handleExportReport}
                   className="flex items-center gap-2 px-4 py-2 border border-black bg-white hover:bg-gray-100 text-sm font-medium"
                 >
-                  <img src={exportt} alt="export" className="w-4 h-4" />
+                  <img src={resolveImageUrl(exportt)} alt="export" className="w-4 h-4" />
                   Export Report
                 </button>
                 <button
@@ -902,7 +903,7 @@ const CategoryDetail = () => {
                     >
                       <div className="w-6 h-6 mb-3 flex items-center justify-center">
                         <img
-                          src={card.image}
+                          src={resolveImageUrl(card.image)}
                           alt="icon"
                           className="w-5 h-5 object-contain"
                         />
@@ -1054,7 +1055,7 @@ const CategoryDetail = () => {
                                     title="Edit Vendor"
                                   >
                                     <img
-                                      src={edit1}
+                                      src={resolveImageUrl(edit1)}
                                       alt="Edit"
                                       className="w-4 h-4 object-contain"
                                     />
@@ -1065,7 +1066,7 @@ const CategoryDetail = () => {
                                     title="View Profile"
                                   >
                                     <img
-                                      src={profile}
+                                      src={resolveImageUrl(profile)}
                                       alt="Profile"
                                       className="w-4 h-4 object-contain"
                                     />

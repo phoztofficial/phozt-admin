@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // components/ImageManagement/ImageGallery.jsx
 import React, { useState, useEffect } from 'react';
 import { Search, Grid, List, Filter, Download, Share2, MoreVertical } from 'lucide-react';
@@ -162,7 +163,7 @@ const ImageGallery = ({
               >
                 <div className="aspect-square bg-gray-100">
                   <img
-                    src={image.url || image.secure_url}
+                    src={resolveImageUrl(image.url || image.secure_url)}
                     alt={image.originalName || image.filename}
                     className="w-full h-full object-cover"
                   />
@@ -201,7 +202,7 @@ const ImageGallery = ({
               >
                 <div className="w-16 h-16 bg-gray-100 rounded overflow-hidden">
                   <img
-                    src={image.url || image.secure_url}
+                    src={resolveImageUrl(image.url || image.secure_url)}
                     alt={image.originalName || image.filename}
                     className="w-full h-full object-cover"
                   />

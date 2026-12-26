@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -958,7 +959,7 @@ handleEdit(page)
 >
 
 <img
-src={edit}
+src={resolveImageUrl(edit)}
 className="w-5"
 />
 
@@ -976,7 +977,7 @@ handleDelete(page._id)
 >
 
 <img
-src={deletee}
+src={resolveImageUrl(deletee)}
 className="w-5"
 />
 

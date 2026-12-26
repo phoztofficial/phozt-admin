@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import Sidebar from '../../components/Sidebar';
@@ -80,7 +81,7 @@ const DistributionMethod = () => {
                     }`}
                   >
                     <img
-                      src={Distribution}
+                      src={resolveImageUrl(Distribution)}
                       alt="Auto Distribution"
                       className="w-10 h-10 mb-3 object-contain"
                     />
@@ -102,7 +103,7 @@ const DistributionMethod = () => {
                     }`}
                   >
                     <img
-                      src={Assignment}
+                      src={resolveImageUrl(Assignment)}
                       alt="Manual Assignment"
                       className="w-10 h-10 mb-3 object-contain"
                     />

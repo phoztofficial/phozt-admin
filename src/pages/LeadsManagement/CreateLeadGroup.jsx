@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState } from 'react';
 import { Search, Plus } from 'lucide-react';
 import Sidebar from '../../components/Sidebar';
@@ -174,7 +175,7 @@ const CreateLeadGroup = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="border  border-black p-2 flex items-center gap-2">
                   <img
-                    src={profile}
+                    src={resolveImageUrl(profile)}
                     alt="profile"
                     className="w-6 h-6 rounded-full"
                   />
@@ -183,7 +184,7 @@ const CreateLeadGroup = () => {
 
                 <div className="border  border-black p-2 flex items-center gap-2">
                   <img
-                    src={profile}
+                    src={resolveImageUrl(profile)}
                     alt="profile"
                     className="w-6 h-6 rounded-full"
                   />
@@ -192,7 +193,7 @@ const CreateLeadGroup = () => {
 
                 <div className="border border-black p-2 flex items-center gap-2">
                   <img
-                    src={profile}
+                    src={resolveImageUrl(profile)}
                     alt="profile"
                     className="w-6 h-6 rounded-full"
                   />
@@ -201,7 +202,7 @@ const CreateLeadGroup = () => {
 
                 <div className="border  border-black p-2 flex items-center gap-2">
                   <img
-                    src={profile}
+                    src={resolveImageUrl(profile)}
                     alt="profile"
                     className="w-6 h-6 rounded-full"
                   />

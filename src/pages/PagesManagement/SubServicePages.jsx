@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN] phozt-admin/src/pages/PagesManagement/SubServicePages.jsx
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -188,10 +189,10 @@ const SubServicePages = () => {
                         <td className="border p-4">
                           <div className="flex gap-3">
                             <button onClick={() => handleEdit(s)}>
-                              <img src={edit} className="w-5" alt="edit" />
+                              <img src={resolveImageUrl(edit)} className="w-5" alt="edit" />
                             </button>
                             <button onClick={() => handleDelete(s._id)}>
-                              <img src={deletee} className="w-5" alt="delete" />
+                              <img src={resolveImageUrl(deletee)} className="w-5" alt="delete" />
                             </button>
                           </div>
                         </td>

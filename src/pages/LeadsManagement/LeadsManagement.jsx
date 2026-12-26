@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // import React, { useState, useEffect, useCallback } from 'react';
 // import { Trash2, Search, X, Plus } from 'lucide-react';
 // import { useNavigate, useLocation } from 'react-router-dom';
@@ -493,7 +494,7 @@
 //                     </p>
 //                   </div>
 //                   <img
-//                     src={stat.icon}
+//                     src={resolveImageUrl(stat.icon)}
 //                     alt={`${stat.label} icon`}
 //                     className="w-8 h-8 object-contain"
 //                   />
@@ -1322,7 +1323,7 @@ const LeadsManagement = () => {
                     </p>
                   </div>
                   <img
-                    src={stat.icon}
+                    src={resolveImageUrl(stat.icon)}
                     alt={`${stat.label} icon`}
                     className="w-8 h-8 object-contain"
                   />

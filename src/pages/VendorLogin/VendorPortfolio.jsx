@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useEffect, useState } from "react";
 import { Plus, X, Upload } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -126,7 +127,7 @@ const VendorPortfolio = () => {
                               onClick={() => openImageModal(img)}
                             >
                               <img
-                                src={img}
+                                src={resolveImageUrl(img)}
                                 alt={`Portfolio ${i + 1}`}
                                 className="w-full h-full object-cover rounded-lg transition-transform group-hover/image:scale-105"
                               />
@@ -194,7 +195,7 @@ const VendorPortfolio = () => {
               <X className="w-8 h-8" />
             </button>
             <img
-              src={selectedImage}
+              src={resolveImageUrl(selectedImage)}
               alt="Portfolio Preview"
               className="max-w-full max-h-[80vh] object-contain rounded-lg"
             />

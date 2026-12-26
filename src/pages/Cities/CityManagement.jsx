@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Plus, Loader2, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -331,7 +332,7 @@ const CityManagement = () => {
                   <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                     <span>Cities</span>
                     <img
-                      src={city1}
+                      src={resolveImageUrl(city1)}
                       alt="city icon"
                       className="w-10 h-10 object-contain"
                     />
@@ -345,7 +346,7 @@ const CityManagement = () => {
                   <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                     <span>Local Areas</span>
                     <img
-                      src={city1}
+                      src={resolveImageUrl(city1)}
                       alt="city icon"
                       className="w-10 h-10 object-contain"
                     />
@@ -411,7 +412,7 @@ const CityManagement = () => {
                       >
                         {city.cityImage && (
                           <img
-                            src={city.cityImage}
+                            src={resolveImageUrl(city.cityImage)}
                             alt={city.cityName}
                             className="w-full h-40 object-cover rounded mb-4"
                           />
@@ -592,7 +593,7 @@ const CityManagement = () => {
                 />
                 {cityImagePreview && (
                   <img
-                    src={cityImagePreview}
+                    src={resolveImageUrl(cityImagePreview)}
                     alt="Preview"
                     className="mt-3 h-28 w-full object-cover rounded border border-black"
                   />
@@ -732,7 +733,7 @@ const CityManagement = () => {
                 />
                 {cityImagePreview && (
                   <img
-                    src={cityImagePreview}
+                    src={resolveImageUrl(cityImagePreview)}
                     alt="Preview"
                     className="mt-3 h-28 w-full object-cover rounded border border-black"
                   />

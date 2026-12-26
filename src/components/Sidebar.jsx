@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../utils/imageUrl";
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -93,7 +94,7 @@ export default function Sidebar({ collapsed = false }) {
         <div className="flex items-center justify-between p-4 border-b">
           <div className="flex items-center gap-2">
             <img
-              src={logo}
+              src={resolveImageUrl(logo)}
               alt="Phozt Logo"
               className="w-8 h-8 object-contain"
             />

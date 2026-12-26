@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
 import Sidebar from '../../components/Sidebar';
@@ -211,7 +212,7 @@ const ServicesList = () => {
                             <div className="flex items-start">
                               <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0">
                                 <img
-                                  src={service.imageIcon}
+                                  src={resolveImageUrl(service.imageIcon)}
                                   alt={service.name}
                                   className="w-8 h-8 object-contain"
                                 />
@@ -231,7 +232,7 @@ const ServicesList = () => {
                             {service.image && (
                               <div className="flex items-center gap-2 text-[11px] text-gray-600 mb-1">
                                 <img
-                                  src={uploadImg}
+                                  src={resolveImageUrl(uploadImg)}
                                   alt="upload"
                                   className="w-4 h-4 object-contain"
                                 />
@@ -244,7 +245,7 @@ const ServicesList = () => {
                             {service.path && (
                               <div className="flex items-center gap-2 text-[11px] text-gray-600">
                                 <img
-                                  src={link}
+                                  src={resolveImageUrl(link)}
                                   alt="link"
                                   className="w-5 h-5 object-contain"
                                 />
@@ -262,11 +263,11 @@ const ServicesList = () => {
                               onClick={() => setIsModalOpen(true)}
                               className="px-2 py-1  text-[10px] font-medium hover:bg-gray-50 flex items-center gap-1"
                             >
-                              <img src={edit} alt="edit" className="w-5 h-5" />
+                              <img src={resolveImageUrl(edit)} alt="edit" className="w-5 h-5" />
                             </button>
                             <button className="px-2 py-1 text-[10px] font-medium hover:bg-gray-50 flex items-center gap-1">
                               <img
-                                src={deletee}
+                                src={resolveImageUrl(deletee)}
                                 alt="delete"
                                 className="w-5 h-5"
                               />

@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect, useRef } from "react";
 import { apiGetVendorsByService } from '../../service/api';
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
@@ -51,7 +52,7 @@ const SortableImage = ({ id, preview, index, onRemove }) => {
     >
       <div className="w-20 h-20 border rounded overflow-hidden bg-gray-50 hover:ring-2 hover:ring-blue-300">
         <img
-          src={preview}
+          src={resolveImageUrl(preview)}
           alt={`Portfolio ${index + 1}`}
           className="w-full h-full object-cover pointer-events-none"
         />
@@ -179,7 +180,7 @@ const AddVendorCard = ({ onAdd, onClose, editMode = false, initialData = null, s
     if (editMode && initialData) {
       // Separate existing URLs from new files
       const existingUrls = (initialData.portfolioImages || []).filter(
-        img => typeof img === 'string' && (img.startsWith('http') || img.startsWith('data:'))
+        img => typeof img === 'string' && img.trim() !== ''
       );
 
       setFormData({

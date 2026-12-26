@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../utils/imageUrl";
 import React from "react";
 import Sidebar from "../components/Sidebar";
 import LeadsGenerated from "../assets/LeadsGenerated.png";
@@ -277,7 +278,7 @@ function StatCard({ title, value, percent, percentColor, icon, image, percentbgC
                 {/* If image provided, show it; else show emoji icon */}
                 {image ? (
                     <img
-                        src={image}
+                        src={resolveImageUrl(image)}
                         alt={title}
                         className="w-8 h-8 object-contain"
                     />

@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useRef } from 'react';
 import { apiAddBlockToHomePage, apiUpdateBlockInHomePage } from '../../service/api';
 
@@ -282,7 +283,7 @@ const AddNewServiceCard = ({ onClose, onSave, initialData = null, editMode = fal
                         <div className="relative inline-block">
                             <div className="w-48 h-48 border border-gray-300 rounded-lg overflow-hidden shadow-sm">
                                 <img 
-                                    src={formData.imagePreview || formData.imageUrl} 
+                                    src={resolveImageUrl(formData.imagePreview || formData.imageUrl)} 
                                     alt="Preview" 
                                     className="w-full h-full object-cover"
                                     onError={(e) => {

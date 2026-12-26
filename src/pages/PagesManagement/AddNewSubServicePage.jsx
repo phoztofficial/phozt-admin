@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN]
 // phozt-admin/src/pages/PagesManagement/AddNewSubServicePage.jsx
 
@@ -582,9 +583,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
       vendors: Array.isArray(section.vendors)
         ? section.vendors.map((vendor) => {
             const existingUrls = (vendor.portfolioImages || []).filter(
-              (img) =>
-                typeof img === "string" &&
-                (img.startsWith("http") || img.startsWith("data:"))
+              (img) => typeof img === "string" && img.trim() !== ""
             );
 
             return {
@@ -849,7 +848,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
                   {formData.basicInfo.bannerImage && (
                     <div className="relative w-24 h-16 flex-shrink-0">
                       <img
-                        src={formData.basicInfo.bannerImage}
+                        src={resolveImageUrl(formData.basicInfo.bannerImage)}
                         alt="Banner Preview"
                         className="w-full h-full object-cover rounded border"
                       />
@@ -1040,7 +1039,7 @@ const AddNewSubServicePage = ({ onClose, editMode = false, subServiceId = null }
                     </div>
 
                     <img
-                      src={img.url}
+                      src={resolveImageUrl(img.url)}
                       alt="Gallery item"
                       className="w-20 h-20 object-cover rounded border flex-shrink-0"
                     />

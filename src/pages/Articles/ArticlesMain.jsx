@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // import React, { useState } from 'react';
 // import {
 //   Search,
@@ -203,7 +204,7 @@
 //                   >
 //                     {/* Icon */}
 //                     <img
-//                       src={category.icon}
+//                       src={resolveImageUrl(category.icon)}
 //                       alt={category.title}
 //                       className="w-6 h-5"
 //                     />
@@ -306,7 +307,7 @@
 //                                 onClick={() => navigate('/edit-article')}
 //                               >
 //                                 <img
-//                                   src={edit1}
+//                                   src={resolveImageUrl(edit1)}
 //                                   alt="Edit"
 //                                   className="w-4 h-4"
 //                                 />
@@ -314,7 +315,7 @@
 
 //                               <button className="text-black hover:text-gray-600">
 //                                 <img
-//                                   src={delete1}
+//                                   src={resolveImageUrl(delete1)}
 //                                   alt="Delete"
 //                                   className="w-4 h-4"
 //                                 />
@@ -563,7 +564,7 @@ const ArticlesMain = () => {
                   key={cat.id}
                   className="border border-black p-4 flex flex-col gap-1"
                 >
-                  <img src={cat.icon} alt="" className="w-6 h-5" />
+                  <img src={resolveImageUrl(cat.icon)} alt="" className="w-6 h-5" />
                   <h3 className="text-sm font-semibold">{cat.title}</h3>
                   <div className="text-2xl font-bold">{cat.count}</div>
                   <p className="text-xs text-gray-600">{cat.subtitle}</p>
@@ -643,7 +644,7 @@ const ArticlesMain = () => {
                                 navigate('/edit-article', { state: item })
                               }
                             >
-                              <img src={edit1} alt="Edit" className="w-4 h-4" />
+                              <img src={resolveImageUrl(edit1)} alt="Edit" className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() =>
@@ -651,7 +652,7 @@ const ArticlesMain = () => {
                               }
                             >
                               <img
-                                src={delete1}
+                                src={resolveImageUrl(delete1)}
                                 alt="Delete"
                                 className="w-4 h-4"
                               />

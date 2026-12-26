@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN]
 // phozt-admin/src/pages/PagesManagement/AddNewServicePage.jsx
 
@@ -2175,11 +2176,11 @@ const AddNewServicePage = ({
                     .bannerImage && (
                     <div className="relative w-24 h-16 flex-shrink-0">
                       <img
-                        src={
+                        src={resolveImageUrl(
                           formData
                             .basicInfo
                             .bannerImage
-                        }
+                        )}
                         alt="Banner Preview"
                         className="w-full h-full object-cover rounded border"
                       />

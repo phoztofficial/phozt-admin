@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // import React, { useEffect, useState } from 'react';
 // import { Plus, Trash2, Eye, AlertTriangle, X } from 'lucide-react';
 // import { useDispatch, useSelector } from 'react-redux';
@@ -87,7 +88,7 @@
 //             className="flex justify-between items-center border border-black px-3 py-2 rounded"
 //           >
 //             <div className="flex gap-2 items-center">
-//               <img src={profile} alt="" className="w-8 h-8 rounded-full" />
+//               <img src={resolveImageUrl(profile)} alt="" className="w-8 h-8 rounded-full" />
 //               <div>
 //                 <p className="text-sm font-medium">{m.businessName}</p>
 //                 <p className="text-xs text-gray-600">{m.email}</p>
@@ -471,7 +472,7 @@
 //                           className="flex items-center gap-3 p-3 border rounded"
 //                         >
 //                           <img
-//                             src={profile}
+//                             src={resolveImageUrl(profile)}
 //                             alt=""
 //                             className="w-10 h-10 rounded-full"
 //                           />
@@ -726,7 +727,7 @@ const VendorGroupCard = ({
             className="flex justify-between items-center border border-black px-3 py-2 rounded"
           >
             <div className="flex gap-2 items-center">
-              <img src={profile} alt="" className="w-8 h-8 rounded-full" />
+              <img src={resolveImageUrl(profile)} alt="" className="w-8 h-8 rounded-full" />
               <div>
                 <p className="text-sm font-medium">{m.businessName}</p>
                 <p className="text-xs text-gray-600">{m.email}</p>
@@ -1166,7 +1167,7 @@ const VendorGroup = () => {
                           className="flex items-center gap-3 p-3 border rounded"
                         >
                           <img
-                            src={profile}
+                            src={resolveImageUrl(profile)}
                             alt=""
                             className="w-10 h-10 rounded-full"
                           />

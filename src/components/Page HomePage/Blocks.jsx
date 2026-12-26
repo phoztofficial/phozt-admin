@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import {
   DndContext,
@@ -72,7 +73,7 @@ const SortableBlockCard = ({ block, onEdit, onDelete, disabled }) => {
       <div className="w-full h-48 bg-gray-100 mb-4 flex items-center justify-center overflow-hidden rounded">
         {block.imageUrl ? (
           <img 
-            src={block.imageUrl} 
+            src={resolveImageUrl(block.imageUrl)} 
             alt={block.serviceName} 
             className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
             onError={(e) => {

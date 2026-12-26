@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiGetVendorPortfolioById } from '../../service/api';
@@ -146,7 +147,7 @@ const PortfolioSection = ({ vendor }) => {
                   onClick={() => openImageModal(imageUrl)}
                 >
                   <img
-                    src={imageUrl}
+                    src={resolveImageUrl(imageUrl)}
                     alt={`${category.name} ${idx + 1}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => {
@@ -226,7 +227,7 @@ const PortfolioSection = ({ vendor }) => {
               </svg>
             </button>
             <img
-              src={selectedImage}
+              src={resolveImageUrl(selectedImage)}
               alt="Portfolio Preview"
               className="max-w-full max-h-[80vh] object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}

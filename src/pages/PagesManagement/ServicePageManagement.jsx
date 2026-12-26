@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/pages/PagesManagement/ServicePageManagement.jsx
 
 import { useEffect, useState } from "react";
@@ -166,7 +167,7 @@ export default function ServicePageManagement() {
                 </label>
                 {active.basicInfo.bannerImage && (
                   <img
-                    src={active.basicInfo.bannerImage}
+                    src={resolveImageUrl(active.basicInfo.bannerImage)}
                     alt="Current banner"
                     className="w-full max-w-xs h-32 object-cover rounded-md border border-gray-200 mb-2"
                   />
@@ -237,7 +238,7 @@ export default function ServicePageManagement() {
       </Grid>
       {p.icon && (
         <img
-          src={p.icon}
+          src={resolveImageUrl(p.icon)}
           alt="Icon preview"
           className="w-10 h-10 object-contain border border-gray-200 rounded p-1"
         />

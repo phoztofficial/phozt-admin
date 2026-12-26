@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState } from 'react';
 import uploadImg from "../../assets/Icons/uploadImg.png";
 
@@ -125,7 +126,7 @@ const EditService = ({ onClose }) => {
                 className="w-full px-4 py-2.5 border border-black placeholder:text-black flex items-center gap-2 cursor-pointer hover:bg-gray-50 transition-colors text-sm text-gray-600"
               >
                 <img
-                  src={uploadImg}
+                  src={resolveImageUrl(uploadImg)}
                   alt="Upload"
                   className="w-4 h-4 object-contain"
                 />

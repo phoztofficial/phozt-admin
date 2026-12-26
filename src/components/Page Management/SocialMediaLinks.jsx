@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState, useEffect } from 'react';
 import link from './../../assets/Icons/link.png';
 import { useDispatch, useSelector } from 'react-redux';
@@ -90,7 +91,7 @@ const SocialMediaLinks = () => {
                 className="w-full pr-8 text-[14px] font-semibold placeholder:text-black outline-none px-3 py-2"
               />
               <img
-                src={link}
+                src={resolveImageUrl(link)}
                 alt="link"
                 className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4"
               />
@@ -113,7 +114,7 @@ const SocialMediaLinks = () => {
                 className="w-full pr-8 text-[14px] font-semibold placeholder:text-black outline-none px-3 py-2"
               />
               <img
-                src={link}
+                src={resolveImageUrl(link)}
                 alt="link"
                 className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4"
               />

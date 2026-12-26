@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, X } from 'lucide-react';
@@ -87,7 +88,7 @@ const ViewAllPortfolio = () => {
                   onClick={() => openImageModal(imageUrl)}
                 >
                   <img
-                    src={imageUrl}
+                    src={resolveImageUrl(imageUrl)}
                     alt={`${categoryName} ${idx + 1}`}
                     className="w-full h-full object-cover"
                     onError={(e) => {
@@ -116,7 +117,7 @@ const ViewAllPortfolio = () => {
               <X className="w-8 h-8" />
             </button>
             <img
-              src={selectedImage}
+              src={resolveImageUrl(selectedImage)}
               alt="Portfolio Preview"
               className="max-w-full max-h-[85vh] object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}

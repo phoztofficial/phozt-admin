@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // components/ImageManagement/ImageComponent.jsx
 import React, { useState, useRef } from 'react';
 import { X, Upload, Trash2, Edit, Eye, Check, XCircle } from 'lucide-react';
@@ -150,7 +151,7 @@ const ImageComponent = ({
           <div className="relative">
             <div className="aspect-square relative rounded-lg overflow-hidden bg-gray-100">
               <img
-                src={previewUrl}
+                src={resolveImageUrl(previewUrl)}
                 alt="Preview"
                 className="w-full h-full object-contain"
                 style={{ aspectRatio }}

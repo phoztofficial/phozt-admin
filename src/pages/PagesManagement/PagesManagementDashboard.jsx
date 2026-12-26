@@ -1,3 +1,4 @@
+import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/pages/PagesManagementDashboard.jsx
 // PagesManagementDashboard.jsx
 import React, { useState, useEffect } from 'react';
@@ -436,7 +437,7 @@ const PagesManagementDashboard = () => {
                                         <div className="flex items-center gap-2">
                                           {sub.image && (
                                             <img
-                                              src={sub.image}
+                                              src={resolveImageUrl(sub.image)}
                                               alt={sub.title}
                                               className="w-8 h-8 object-cover rounded"
                                             />
@@ -476,7 +477,7 @@ const PagesManagementDashboard = () => {
                                 className="flex-1 px-3 py-1.5 border border-black text-[12px] font-medium hover:bg-gray-50 flex items-center justify-center gap-1"
                               >
                                 <img
-                                  src={edit}
+                                  src={resolveImageUrl(edit)}
                                   alt="edit"
                                   className="w-3.5 h-3.5"
                                 />
@@ -487,7 +488,7 @@ const PagesManagementDashboard = () => {
                                 className="flex-1 px-3 py-1.5 border border-black text-[12px] font-medium hover:bg-gray-50 flex items-center justify-center gap-1"
                               >
                                 <img
-                                  src={deletee}
+                                  src={resolveImageUrl(deletee)}
                                   alt="delete"
                                   className="w-3.5 h-3.5"
                                 />
@@ -504,7 +505,7 @@ const PagesManagementDashboard = () => {
                         onClick={handleSaveChanges}
                         className="px-4 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-2"
                       >
-                        <img src={save} alt="save" className="w-4 h-4" />
+                        <img src={resolveImageUrl(save)} alt="save" className="w-4 h-4" />
                         <span>Save changes</span>
                       </button>
                     </div>
@@ -533,7 +534,7 @@ const PagesManagementDashboard = () => {
                           ) : headerImagePreview ? (
                             <div className="relative">
                               <img
-                                src={headerImagePreview}
+                                src={resolveImageUrl(headerImagePreview)}
                                 alt="Header Preview"
                                 className="w-full h-40 object-cover rounded border border-gray-300"
                               />
@@ -617,7 +618,7 @@ const PagesManagementDashboard = () => {
                         onClick={handleSaveChanges}
                         className="px-4 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-2"
                       >
-                        <img src={save} alt="save" className="w-4 h-4" />
+                        <img src={resolveImageUrl(save)} alt="save" className="w-4 h-4" />
                         <span>Save Changes</span>
                       </button>
                     </div>
@@ -728,7 +729,7 @@ const PagesManagementDashboard = () => {
                     <div className="w-12 h-12 mb-3 flex items-center justify-center">
   {typeof page.icon === "string" ? (
     <img
-      src={page.icon}
+      src={resolveImageUrl(page.icon)}
       alt={page.name}
       className="w-10 h-10 object-contain"
     />

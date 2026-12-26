@@ -67,7 +67,7 @@ const AddNewNavigationPage = ({ onClose, editMode = false, navigationId = null }
         if (e.target === e.currentTarget) onClose && onClose();
       }}
     >
-      <div className="bg-white w-[500px] max-w-full p-6 rounded">
+      <div className="bg-white w-[calc(100%-2rem)] max-w-[500px] p-6 rounded">
         <h2 className="text-xl font-semibold mb-4">
           {editMode ? 'Edit Navigation Service' : 'Add New Navigation Service'}
         </h2>

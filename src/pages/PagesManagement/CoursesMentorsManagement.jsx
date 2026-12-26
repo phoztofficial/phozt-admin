@@ -126,16 +126,16 @@ export default function CoursesMentorsManagement() {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
 
         {/* Header */}
-        <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
+        <div className="bg-white border-b border-black px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
 
           <div className="flex-1 flex flex-col gap-2">
 
-            <div className="flex justify-between items-center mt-2">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2">
 
-              <div className="flex items-center border border-black px-2 w-[70%]">
+              <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
 
                 <Search
                   size={18}
@@ -204,7 +204,7 @@ export default function CoursesMentorsManagement() {
             {tab === "courses" && (
               <>
 
-                <div className="flex justify-between mb-6">
+                <div className="flex flex-col sm:flex-row gap-3 justify-between mb-6">
 
                   <div className="relative">
 
@@ -216,7 +216,7 @@ export default function CoursesMentorsManagement() {
                     <input
                       type="text"
                       placeholder="Search Courses..."
-                      className="w-[420px] border border-black pl-10 py-2 outline-none"
+                      className="w-full sm:w-[420px] border border-black pl-10 py-2 outline-none"
                     />
 
                   </div>
@@ -358,7 +358,7 @@ export default function CoursesMentorsManagement() {
             {tab === "mentors" && (
               <>
 
-                <div className="flex justify-between mb-6">
+                <div className="flex flex-col sm:flex-row gap-3 justify-between mb-6">
 
                   <div className="relative">
 
@@ -370,7 +370,7 @@ export default function CoursesMentorsManagement() {
                     <input
                       type="text"
                       placeholder="Search Mentors..."
-                      className="w-[420px] border border-black pl-10 py-2 outline-none"
+                      className="w-full sm:w-[420px] border border-black pl-10 py-2 outline-none"
                     />
 
                   </div>
@@ -559,7 +559,7 @@ export default function CoursesMentorsManagement() {
 
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-          <div className="bg-white w-[600px] max-h-[90vh] overflow-auto border border-black p-6">
+          <div className="bg-white w-[calc(100%-2rem)] max-w-[600px] max-h-[90vh] overflow-auto border border-black p-6">
 
 
             <div className="flex justify-between items-center mb-6">

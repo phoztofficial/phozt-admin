@@ -42,12 +42,12 @@ const CreateLeadGroup = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -63,7 +63,7 @@ const CreateLeadGroup = () => {
               </div>
             </div>
 
-            <h1 className="text-[36px] font-semibold text-black">Dashboard</h1>
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">Dashboard</h1>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ const CreateLeadGroup = () => {
 
           {/* Create New Lead Group Form */}
           <div className="bg-white  border border-gray-300 p-6 max-w-2xl">
-            <h2 className="text-[30px] font-semibold text-black mb-1">
+            <h2 className="text-2xl md:text-[30px] font-semibold text-black mb-1">
               Create New Lead Group
             </h2>
             <p className="text-[14px] text-gray-600 mb-6">
@@ -171,7 +171,7 @@ const CreateLeadGroup = () => {
                   </label>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="border  border-black p-2 flex items-center gap-2">
                   <img
                     src={profile}

@@ -176,7 +176,7 @@ const CategoryPortfolio = () => {
     return (
       <div className="flex h-screen bg-gray-50">
         <Sidebar />
-        <div className="flex-1 ml-64 flex items-center justify-center">
+        <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex items-center justify-center">
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-[#8A3FFC]"></div>
             <p className="mt-2 text-gray-500">Loading vendor data...</p>
@@ -191,10 +191,10 @@ const CategoryPortfolio = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center border border-gray-300 rounded px-3 py-2 flex-1 max-w-2xl">
               <Search size={18} className="text-gray-400 mr-2" />
               <input
@@ -214,9 +214,9 @@ const CategoryPortfolio = () => {
         </div>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
-            <h1 className="text-3xl font-semibold text-gray-900 mb-6">
+            <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-6">
               PERSONAL OR STUDIO INFORMATION
             </h1>
 
@@ -335,7 +335,7 @@ const CategoryPortfolio = () => {
                 {activeTab === 'Leads' && (
                   <div>
                     {/* Leads Summary Cards */}
-                    <div className="grid grid-cols-5 gap-4 mb-6">
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                         <p className="text-sm text-gray-500">Total Leads</p>
                         <p className="text-2xl font-semibold">{leadsSummary.total}</p>
@@ -366,7 +366,7 @@ const CategoryPortfolio = () => {
                       </div>
                     ) : leads.length > 0 ? (
                       <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
+                        <table className="min-w-full whitespace-nowrap divide-y divide-gray-200">
                           <thead className="bg-gray-50">
                             <tr>
                               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">

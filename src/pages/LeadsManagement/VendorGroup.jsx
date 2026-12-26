@@ -287,18 +287,18 @@
 //   return (
 //     <div className="flex h-screen bg-gray-50">
 //       <Sidebar />
-//       <div className="flex-1 ml-64 flex flex-col">
+//       <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
 //         <div className="bg-white border-b px-6 py-4">
 //           <div className="flex justify-between">
-//             <div className="flex border px-2 w-[70%]">
+//             <div className="flex border px-2 w-full sm:w-[70%]">
 //               <input
 //                 className="w-full outline-none text-sm py-2"
 //                 placeholder="Search anything here..."
 //               />
 //             </div>
 //           </div>
-//           <div className="flex items-center justify-between mt-2">
-//             <h1 className="text-[36px] font-semibold">Vendor Assignment</h1>
+//           <div className="flex flex-wrap gap-3 items-center justify-between mt-2">
+//             <h1 className="text-2xl md:text-[36px] font-semibold">Vendor Assignment</h1>
 //             {leadId ? (
 //               <div
 //                 className={`border px-4 py-2 rounded ${
@@ -403,7 +403,7 @@
 
 //           {/* ✅ Single Vendor Window */}
 //           <div className="space-y-4">
-//             <h1 className="text-[43px] font-medium text-black">
+//             <h1 className="text-3xl md:text-[43px] font-medium text-black">
 //               Single Vendor Window
 //             </h1>
 
@@ -450,7 +450,7 @@
 //         {/* Modals - keep existing modal code */}
 //         {modal && (
 //           <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
-//             <div className="bg-white p-6 w-[500px] max-h-[80vh] overflow-auto relative rounded shadow-lg">
+//             <div className="bg-white p-6 w-[calc(100%-2rem)] max-w-[500px] max-h-[80vh] overflow-auto relative rounded shadow-lg">
 //               <X
 //                 className="absolute right-4 top-4 cursor-pointer hover:text-red-600"
 //                 onClick={() => setModal(null)}
@@ -977,18 +977,18 @@ const VendorGroup = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
       <ToastContainer position="top-right" autoClose={3000} />
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
         <div className="bg-white border-b px-6 py-4">
           <div className="flex justify-between">
-            <div className="flex border px-2 w-[70%]">
+            <div className="flex border px-2 w-full sm:w-[70%]">
               <input
                 className="w-full outline-none text-sm py-2"
                 placeholder="Search anything here..."
               />
             </div>
           </div>
-          <div className="flex items-center justify-between mt-2">
-            <h1 className="text-[36px] font-semibold">Vendor Assignment</h1>
+          <div className="flex flex-wrap gap-3 items-center justify-between mt-2">
+            <h1 className="text-2xl md:text-[36px] font-semibold">Vendor Assignment</h1>
             {leadId ? (
               <div
                 className={`border px-4 py-2 rounded ${
@@ -1098,7 +1098,7 @@ const VendorGroup = () => {
 
           {/*  Single Vendor Window */}
           <div className="space-y-4">
-            <h1 className="text-[43px] font-medium text-black">
+            <h1 className="text-3xl md:text-[43px] font-medium text-black">
               Single Vendor Window
             </h1>
 
@@ -1145,7 +1145,7 @@ const VendorGroup = () => {
         {/* Modals */}
         {modal && (
           <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
-            <div className="bg-white p-6 w-[500px] max-h-[80vh] overflow-auto relative rounded shadow-lg">
+            <div className="bg-white p-6 w-[calc(100%-2rem)] max-w-[500px] max-h-[80vh] overflow-auto relative rounded shadow-lg">
               <X
                 className="absolute right-4 top-4 cursor-pointer hover:text-red-600"
                 onClick={() => setModal(null)}

@@ -49,9 +49,9 @@ export default function Dashboard() {
                 <Sidebar />
 
                 {/* Main Scrollable Content */}
-                <div className="flex-1 ml-64 p-6 bg-gray-50 min-h-screen overflow-y-auto">
+                <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 p-6 bg-gray-50 min-h-screen overflow-y-auto">
                     {/* Top Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
                         <StatCard
                             title="Leads Generated"
                             value="24"
@@ -245,7 +245,7 @@ export default function Dashboard() {
 
                         {/* Quick Actions */}
                         <div className="bg-white p-6  rounded-2xl shadow-sm border border-gray-100">
-                            <h2 className="text-lg font-semibold mb-44 text-gray-900">
+                            <h2 className="text-lg font-semibold mb-4 lg:mb-44 text-gray-900">
                                 Quick Actions
                             </h2>
                             <div className="space-y-3">

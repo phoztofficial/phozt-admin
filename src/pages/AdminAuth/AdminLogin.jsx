@@ -58,7 +58,7 @@ const AdminLogin = () => {
       <div className="w-full max-w-6xl bg-white rounded-lg shadow-lg overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[600px]">
           {/* Left Side - Image/Placeholder */}
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-8">
+          <div className="bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center p-4 md:p-8">
             <div className="w-full h-full bg-white/10 rounded-lg flex items-center justify-center">
               <div className="text-center text-white">
                 <User className="w-24 h-24 text-white mx-auto mb-4" />
@@ -71,7 +71,7 @@ const AdminLogin = () => {
           </div>
 
           {/* Right Side - Sign In Form */}
-          <div className="flex items-center justify-center p-8 md:p-12">
+          <div className="flex items-center justify-center p-4 md:p-8 md:p-12">
             <div className="w-full max-w-md">
               {/* Heading */}
               <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-8 text-center">

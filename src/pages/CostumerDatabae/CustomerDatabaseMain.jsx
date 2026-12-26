@@ -322,11 +322,11 @@ const CustomerDatabaseMain = () => {
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col ml-64 overflow-hidden">
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 md:ml-64 max-md:pt-16 overflow-hidden">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -355,7 +355,7 @@ const CustomerDatabaseMain = () => {
                 </select>
               </div>
             </div>
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               Customer Database <span className="font-semibold"></span>
             </h1>
           </div>
@@ -363,7 +363,7 @@ const CustomerDatabaseMain = () => {
 
         <div className="flex-1 overflow-y-auto">
           <div className="p-6">
-            <div className="grid grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
               {[
                 {
                   label: 'Total Customers',
@@ -383,10 +383,10 @@ const CustomerDatabaseMain = () => {
                   className="bg-white p-4 border border-black shadow-sm flex items-center justify-between"
                 >
                   <div>
-                    <p className="text-black text-[20px] font-medium font-poppins mb-1">
+                    <p className="text-black text-base md:text-[20px] font-medium font-poppins mb-1">
                       {stat.label}
                     </p>
-                    <p className="text-[20px] font-medium text-black">
+                    <p className="text-base md:text-[20px] font-medium text-black">
                       {stat.value}
                     </p>
                     <p className="text-[16px] font-medium text-black mt-2">
@@ -484,7 +484,7 @@ const CustomerDatabaseMain = () => {
 
       {deleteModal.show && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded shadow-md w-[400px]">
+          <div className="bg-white p-6 rounded shadow-md w-[calc(100%-2rem)] max-w-[400px]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-black">Confirm Delete</h2>
               <button

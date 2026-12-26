@@ -52,12 +52,12 @@
 //         <div className="flex h-screen">
 //             <Sidebar />
 //             {/* Main Content */}
-//             <div className="flex-1 flex ml-64 flex-col ">
+//             <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col ">
 //                 {/* Header */}
-//                 <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+//                 <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
 //                     <div className="flex-1 flex flex-col gap-2">
-//                         <div className="flex justify-between items-center mt-2 w-full">
-//                             <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+//                         <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+//                             <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
 //                                 <Search size={18} className="text-gray-400 mr-2" />
 //                                 <input
 //                                     type="text"
@@ -73,23 +73,23 @@
 //                             </div>
 //                         </div>
 
-//                         <h1 className="text-[36px] font-semibold text-black">Create A New Lead Manually</h1>
+//                         <h1 className="text-2xl md:text-[36px] font-semibold text-black">Create A New Lead Manually</h1>
 //                     </div>
 //                 </div>
 
 //                 {/* Content Area */}
-//                 <div className="flex-1 overflow-auto p-8">
+//                 <div className="flex-1 overflow-auto p-4 md:p-8">
 //                     <div className="max-w-3xl">
 //                         {/* <h1 className="text-4xl font-semibold text-gray-900 mb-8"></h1> */}
 
 //                         {/* Form Card */}
-//                         <div className="bg-[#FCFCFC]  border border-black p-8">
+//                         <div className="bg-[#FCFCFC]  border border-black p-4 md:p-8">
 //                             {/* Name and Service Row */}
-//                             <h1 className='font-semibold text-[24px] text-black mb-3 '>Create a New Lead</h1>
-//                             <div className="grid grid-cols-2 gap-6 mb-6">
+//                             <h1 className='font-semibold text-lg md:text-[24px] text-black mb-3 '>Create a New Lead</h1>
+//                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
 
 //                                 <div>
-//                                     <label className="block text-[20px] font-medium text-black mb-2">
+//                                     <label className="block text-base md:text-[20px] font-medium text-black mb-2">
 //                                         Name
 //                                     </label>
 //                                     <input
@@ -103,7 +103,7 @@
 //                                 </div>
 
 //                                 <div>
-//                                     <label className="block text-[20px] font-medium text-black mb-2">
+//                                     <label className="block text-base md:text-[20px] font-medium text-black mb-2">
 //                                         Requested Service
 //                                     </label>
 //                                     <select
@@ -123,9 +123,9 @@
 //                             </div>
 
 //                             {/* Contact and City Row */}
-//                             <div className="grid grid-cols-2 gap-6 mb-6">
+//                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
 //                                 <div>
-//                                     <label className="block text-[24px] font-medium text-gray-900 mb-2">
+//                                     <label className="block text-lg md:text-[24px] font-medium text-gray-900 mb-2">
 //                                         Contact
 //                                     </label>
 //                                     <div className="flex">
@@ -143,7 +143,7 @@
 //                                     </div>
 //                                 </div>
 //                                 <div>
-//                                     <label className="block text-[24px] font-medium text-gray-900 mb-2">
+//                                     <label className="block text-lg md:text-[24px] font-medium text-gray-900 mb-2">
 //                                         City
 //                                     </label>
 //                                     <select
@@ -163,9 +163,9 @@
 //                             </div>
 
 //                             {/* Event Date and Budget Row */}
-//                             <div className="grid grid-cols-2 gap-6 mb-6">
+//                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
 //                                 <div>
-//                                     <label className="block text-[24px] font-medium text-gray-900 mb-2">
+//                                     <label className="block text-lg md:text-[24px] font-medium text-gray-900 mb-2">
 //                                         Event Date
 //                                     </label>
 //                                     <input
@@ -177,7 +177,7 @@
 //                                     />
 //                                 </div>
 //                                 <div>
-//                                     <label className="block text-[24px] font-medium text-gray-900 mb-2">
+//                                     <label className="block text-lg md:text-[24px] font-medium text-gray-900 mb-2">
 //                                         Event Budget
 //                                     </label>
 //                                     <input
@@ -193,7 +193,7 @@
 
 //                             {/* Message */}
 //                             <div className="mb-6">
-//                                 <label className="block text-[24px] font-medium text-gray-900 mb-2">
+//                                 <label className="block text-lg md:text-[24px] font-medium text-gray-900 mb-2">
 //                                     Enter The Message
 //                                 </label>
 //                                 <textarea
@@ -210,13 +210,13 @@
 //                             <div className="flex gap-4">
 //                                 <button
 //                                     onClick={handleReset}
-//                                     className="flex-1 px-4 py-2 border border-black bg-white  text-[24px] font-normal text-black"
+//                                     className="flex-1 px-4 py-2 border border-black bg-white  text-lg md:text-[24px] font-normal text-black"
 //                                 >
 //                                     Clear
 //                                 </button>
 //                                 <button
 //                                     onClick={handleSubmit}
-//                                     className="flex-1 px-4 py-2  text-black  text-[24px] border border-black font-normal "
+//                                     className="flex-1 px-4 py-2  text-black  text-lg md:text-[24px] border border-black font-normal "
 //                                 >
 //                                     Create Lead
 //                                 </button>
@@ -300,12 +300,12 @@ const CreateNewLead = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -321,24 +321,24 @@ const CreateNewLead = () => {
               </div>
             </div>
 
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               Create A New Lead Manually
             </h1>
           </div>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-auto p-8">
+        <div className="flex-1 overflow-auto p-4 md:p-8">
           <div className="max-w-3xl">
-            <div className="bg-[#FCFCFC] border border-black p-8">
-              <h1 className="font-semibold text-[24px] text-black mb-6">
+            <div className="bg-[#FCFCFC] border border-black p-4 md:p-8">
+              <h1 className="font-semibold text-lg md:text-[24px] text-black mb-6">
                 Create a New Lead
               </h1>
 
               {/* Name & Service */}
-              <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Name
                   </label>
                   <input
@@ -351,7 +351,7 @@ const CreateNewLead = () => {
                 </div>
 
                 {/* <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Requested Service
                   </label>
                   <select
@@ -374,9 +374,9 @@ const CreateNewLead = () => {
               </div>
 
               {/* Contact & Email */}
-              <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Contact
                   </label>
                   <div className="flex">
@@ -394,7 +394,7 @@ const CreateNewLead = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Email
                   </label>
                   <input
@@ -409,9 +409,9 @@ const CreateNewLead = () => {
               </div>
 
               {/* Address & Budget */}
-              <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Address
                   </label>
                   <input
@@ -424,7 +424,7 @@ const CreateNewLead = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[20px] font-medium mb-2">
+                  <label className="block text-base md:text-[20px] font-medium mb-2">
                     Event Budget
                   </label>
                   <select
@@ -453,7 +453,7 @@ const CreateNewLead = () => {
 
               {/* Requirement Details */}
               <div className="mb-6">
-                <label className="block text-[20px] font-medium mb-2">
+                <label className="block text-base md:text-[20px] font-medium mb-2">
                   Requirement Details
                 </label>
                 <textarea
@@ -470,14 +470,14 @@ const CreateNewLead = () => {
               <div className="flex gap-4">
                 <button
                   onClick={handleReset}
-                  className="flex-1 border border-black py-2 text-[20px]"
+                  className="flex-1 border border-black py-2 text-base md:text-[20px]"
                 >
                   Clear
                 </button>
                 <button
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="flex-1 border border-black py-2 text-[20px]"
+                  className="flex-1 border border-black py-2 text-base md:text-[20px]"
                 >
                   {loading ? 'Creating...' : 'Create Lead'}
                 </button>

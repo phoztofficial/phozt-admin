@@ -30,7 +30,7 @@ const ViewAllPortfolio = () => {
     return (
       <div className="flex h-screen bg-white">
         <Sidebar />
-        <div className="flex-1 ml-64 flex items-center justify-center">
+        <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex items-center justify-center">
           <div className="text-center">
             <h2 className="text-xl font-semibold text-gray-700 mb-2">
               No Images Found
@@ -54,7 +54,7 @@ const ViewAllPortfolio = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
         {/* Header */}
         <div className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center gap-4">
@@ -77,7 +77,7 @@ const ViewAllPortfolio = () => {
         </div>
 
         {/* Images Grid - Simple and Clean */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {images.map((imageUrl, idx) => (

@@ -702,8 +702,8 @@ const EditCategoryDetails = () => {
         hideProgressBar={false}
       />
 
-      <div className="flex-1 overflow-y-auto p-8 flex justify-center">
-        <div className="w-full max-w-4xl ml-44">
+      <div className="flex-1 min-w-0 md:ml-64 overflow-y-auto p-4 md:p-8 max-md:pt-16 flex justify-center items-start">
+        <div className="w-full min-w-0 max-w-4xl">
           {/* Top bar */}
           {/* <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
@@ -715,9 +715,9 @@ const EditCategoryDetails = () => {
           </div> */}
 
           {/* Package card */}
-          <div className="max-w-3xl mx-auto bg-white border border-gray-200 rounded-sm p-8 shadow-sm">
+          <div className="max-w-3xl mx-auto bg-white border border-gray-200 rounded-sm p-4 md:p-8 shadow-sm">
             {/* Header */}
-            <div className="flex items-start justify-between mb-6">
+            <div className="flex flex-wrap gap-3 items-start justify-between mb-6">
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">
                   {vendorInfo?.businessName ?? 'Vendor'} – Leads Package
@@ -764,7 +764,7 @@ const EditCategoryDetails = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
               {[
                 // {
                 //   label: 'Assigned Leads',
@@ -835,7 +835,7 @@ const EditCategoryDetails = () => {
 
           {/* Step 1: pick which assigned lead to replace */}
           {isReassignMode && (
-            <div className="max-w-3xl mx-auto mt-6 bg-white border border-gray-200 rounded-sm p-6 shadow-sm">
+            <div className="max-w-3xl mx-auto mt-6 bg-white border border-gray-200 rounded-sm p-4 md:p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-gray-800">
                   Assigned Leads — click &quot;Reassign&quot; to replace one
@@ -856,7 +856,7 @@ const EditCategoryDetails = () => {
                 <p className="text-sm text-gray-500">No assigned leads found</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
+                  <table className="w-full text-sm text-left whitespace-nowrap">
                     <thead className="text-xs text-gray-500 uppercase border-b">
                       <tr>
                         {['Name', 'Phone', 'Email', 'Type', 'Action'].map(
@@ -902,7 +902,7 @@ const EditCategoryDetails = () => {
           )}
 
           {isLeadModalOpen && (
-            <div className="max-w-3xl mx-auto mt-6 bg-white border border-gray-200 rounded-sm p-6 shadow-sm">
+            <div className="max-w-3xl mx-auto mt-6 bg-white border border-gray-200 rounded-sm p-4 md:p-6 shadow-sm">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-gray-800">
                   {selectedLeadToReplace
@@ -933,7 +933,7 @@ const EditCategoryDetails = () => {
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
+                  <table className="w-full text-sm text-left whitespace-nowrap">
                     <thead className="text-xs text-gray-500 uppercase border-b">
                       <tr>
                         {['Name', 'Phone', 'Email', 'Type', 'Action'].map(

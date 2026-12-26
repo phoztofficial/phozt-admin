@@ -289,12 +289,12 @@ const CityManagement = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
-        <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
+        <div className="bg-white border-b border-black px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-black px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-black mr-2" />
                 <input
                   type="text"
@@ -312,7 +312,7 @@ const CityManagement = () => {
                 </div>
               </div>
             </div>
-            <h1 className="text-[32px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[32px] font-semibold text-black">
               City & Local Area Management
             </h1>
           </div>
@@ -323,12 +323,12 @@ const CityManagement = () => {
           <div className="bg-white shadow-sm border border-black p-6">
             {/* Stats Cards */}
             <div className="mb-6">
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                 <div className="bg-gray-50 p-4 border border-black">
                   <div className="text-2xl font-bold text-black mb-1">
                     {loading ? '...' : statistics?.totalCities || cities.length}
                   </div>
-                  <div className="text-[20px] text-black flex items-center justify-between">
+                  <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                     <span>Cities</span>
                     <img
                       src={city1}
@@ -342,7 +342,7 @@ const CityManagement = () => {
                   <div className="text-2xl font-bold text-black mb-1">
                     {loading ? '...' : statistics?.totalAreas || totalAreas}
                   </div>
-                  <div className="text-[20px] text-black flex items-center justify-between">
+                  <div className="text-base md:text-[20px] text-black flex items-center justify-between">
                     <span>Local Areas</span>
                     <img
                       src={city1}
@@ -362,7 +362,7 @@ const CityManagement = () => {
                     placeholder="Search cities by name or pincode"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-[450px] pl-10 pr-4 py-2 border placeholder:text-black border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full sm:w-[450px] pl-10 pr-4 py-2 border placeholder:text-black border-black text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                   />
                 </div>
                 <button
@@ -392,7 +392,7 @@ const CityManagement = () => {
               {/* City Grid */}
               {!loading && !error && (
                 <>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {filteredCities.map((city) => (
                       <div
                         key={city._id}

@@ -187,7 +187,7 @@
 //         <div className="flex h-screen bg-gray-50">
 //             <Sidebar />
 
-//             <div className="flex-1 flex ml-64 flex-col">
+//             <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
 //                 {/* Header */}
 //                 <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-center flex-shrink-0">
 //                     <div className="flex items-center gap-4">
@@ -205,7 +205,7 @@
 //                 </div>
 
 //                 {/* Content Area */}
-//                 <div className="flex-1 overflow-auto p-6">
+//                 <div className="flex-1 overflow-auto p-3 md:p-6">
 //                     <div className="max-w-4xl mx-auto">
 //                         <div className="bg-white border border-black rounded-lg p-6 shadow-sm">
 //                             {/* Error Messages */}
@@ -738,7 +738,7 @@ const CreateVendorGroup = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-center flex-shrink-0">
           <div className="flex items-center gap-4">
@@ -756,7 +756,7 @@ const CreateVendorGroup = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 md:p-6">
           <div className="max-w-4xl mx-auto">
             <div className="bg-white border border-black rounded-lg p-6 shadow-sm">
               {/* Error Messages */}

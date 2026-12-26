@@ -153,12 +153,12 @@
 //       <Sidebar />
 
 //       {/* Main Content */}
-//       <div className="flex-1 flex ml-64 flex-col">
+//       <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
 //         {/* Header */}
-//         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
+//         <div className="bg-white border-b border-black px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
 //           <div className="flex-1 flex flex-col gap-2">
-//             <div className="flex justify-between items-center mt-2 w-full">
-//               <div className="flex items-center border border-black px-2 w-[70%]">
+//             <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+//               <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
 //                 <Search size={18} className="text-black mr-2" />
 //                 <input
 //                   type="text"
@@ -176,7 +176,7 @@
 //                 </div>
 //               </div>
 //             </div>
-//             <h1 className="text-[32px] font-semibold text-black">Dashboard</h1>
+//             <h1 className="text-2xl md:text-[32px] font-semibold text-black">Dashboard</h1>
 //           </div>
 //         </div>
 
@@ -195,7 +195,7 @@
 //               </div>
 
 //               {/* Category Cards */}
-//               <div className="grid grid-cols-4 gap-4 mb-6">
+//               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 //                 {categories.map((category) => (
 //                   <div
 //                     key={category.id}
@@ -244,14 +244,14 @@
 //               {/* Table Section */}
 //               <div className="border border-black bg-white">
 //                 <div className="px-4 py-3 border-b border-black bg-gray-50">
-//                   <h2 className="text-[20px] font-bold text-black">
+//                   <h2 className="text-base md:text-[20px] font-bold text-black">
 //                     Total Photography Vendors
 //                   </h2>
 //                 </div>
 
 //                 {/* Table */}
 //                 <div className="overflow-x-auto">
-//                   <table className="w-full">
+//                   <table className="w-full max-md:block max-md:overflow-x-auto max-md:whitespace-nowrap">
 //                     <thead>
 //                       <tr className="border-b border-black">
 //                         <th className="px-4 py-3 text-left text-sm font-semibold text-black border-r border-black">
@@ -529,11 +529,11 @@ const ArticlesMain = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
         {/* HEADER */}
         <div className="bg-white border-b border-black px-6 py-4">
           <div className="flex justify-between items-center">
-            <div className="flex items-center border border-black px-2 w-[70%]">
+            <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
               <Search size={18} className="mr-2" />
               <input
                 type="text"
@@ -550,14 +550,14 @@ const ArticlesMain = () => {
               </div>
             </div>
           </div>
-          <h1 className="text-[32px] font-semibold mt-3">Article Management</h1>
+          <h1 className="text-2xl md:text-[32px] font-semibold mt-3">Article Management</h1>
         </div>
 
         {/* CONTENT */}
         <div className="flex-1 p-6 overflow-auto">
           <div className="bg-white border border-black p-6">
             {/* STATS */}
-            <div className="grid grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
               {categories.map((cat) => (
                 <div
                   key={cat.id}
@@ -585,10 +585,10 @@ const ArticlesMain = () => {
             {/* TABLE */}
             <div className="border border-black">
               <div className="px-4 py-3 border-b border-black bg-gray-50">
-                <h2 className="text-[20px] font-bold">Total Articles</h2>
+                <h2 className="text-base md:text-[20px] font-bold">Total Articles</h2>
               </div>
 
-              <table className="w-full">
+              <table className="w-full max-md:block max-md:overflow-x-auto max-md:whitespace-nowrap">
                 <thead>
                   <tr className="border-b border-black">
                     <th className="px-4 py-3 border-r border-black text-left">

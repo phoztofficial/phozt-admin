@@ -414,7 +414,7 @@
 //   return (
 //     <div className="flex h-screen bg-gray-100 overflow-hidden">
 //       <Sidebar />
-//       <div className="flex-1 flex flex-col ml-64 overflow-hidden">
+//       <div className="flex-1 flex flex-col min-w-0 md:ml-64 max-md:pt-16 overflow-hidden">
 //         {/* Header */}
 //         <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
 //           <div className="flex-1 flex flex-col gap-2">
@@ -692,7 +692,7 @@ const LeadsTable = ({
         <table className="w-full text-sm min-w-max">
           <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
             <tr>
-              <th className="px-6 py-3">
+              <th className="px-3 md:px-6 py-3">
                 <input
                   type="checkbox"
                   checked={
@@ -702,40 +702,40 @@ const LeadsTable = ({
                   onChange={handleSelectAll}
                 />
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Customer Name
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Mobile Number
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Email
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Address
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Budget
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Request Service
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Date
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Lead Type
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Verified
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Assign Vendor Group
               </th>
-              <th className="px-6 py-3 text-left text-[18px] font-inter whitespace-nowrap">
+              <th className="px-3 md:px-6 py-3 text-left text-sm md:text-[18px] font-inter whitespace-nowrap">
                 Delete
               </th>
             </tr>
@@ -746,37 +746,37 @@ const LeadsTable = ({
                 key={lead._id}
                 className="border-b border-gray-200 hover:bg-gray-50"
               >
-                <td className="px-6 py-3">
+                <td className="px-3 md:px-6 py-3">
                   <input
                     type="checkbox"
                     checked={selectedLeads.includes(lead._id)}
                     onChange={() => handleSelectLead(lead._id)}
                   />
                 </td>
-                <td className="px-6 py-3 text-black font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-black font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.name}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.contact}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.email}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.address}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {formatBudget(lead.eventBudget)}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.serviceName || '-'}
                 </td>
-                <td className="px-6 py-3 text-[#413F3F] font-normal text-[18px] whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 text-[#413F3F] font-normal text-sm md:text-[18px] whitespace-nowrap">
                   {lead.eventDate
                     ? new Date(lead.eventDate).toLocaleDateString()
                     : new Date(lead.createdAt).toLocaleDateString()}
                 </td>
-                <td className="px-6 py-3 whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 whitespace-nowrap">
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${lead.status === 'assigned'
                       ? 'bg-green-100 text-green-700'
@@ -786,7 +786,7 @@ const LeadsTable = ({
                     {lead.status === 'assigned' ? 'Assigned' : 'New Lead'}
                   </span>
                 </td>
-                <td className="px-6 py-3 whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 whitespace-nowrap">
                   <span
                     className={`px-2 py-1 rounded-full text-xs font-medium ${lead.leadType === 'admin'
                       ? 'bg-purple-100 text-purple-700'
@@ -797,7 +797,7 @@ const LeadsTable = ({
                   </span>
                 </td>
 
-                <td className="px-6 py-3 whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 whitespace-nowrap">
                   <span
                     className={`px-3 py-1 rounded-full text-sm font-medium ${lead.isVerified
                         ? 'bg-green-100 text-green-700'
@@ -808,7 +808,7 @@ const LeadsTable = ({
                   </span>
                 </td>
 
-                <td className="px-6 py-3 whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 whitespace-nowrap">
                   {(lead.assignedSingleVendor &&
                     typeof lead.assignedSingleVendor === 'object') ||
                     (lead.assignedVendorGroup &&
@@ -874,7 +874,7 @@ const LeadsTable = ({
                   )}
                 </td>
 
-                <td className="px-6 py-3 whitespace-nowrap">
+                <td className="px-3 md:px-6 py-3 whitespace-nowrap">
                   <button
                     className="text-gray-600 hover:text-red-600"
                     onClick={() => handleDelete(lead)}
@@ -1217,11 +1217,11 @@ const LeadsManagement = () => {
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
       <Sidebar />
-      <div className="flex-1 flex flex-col ml-64 overflow-hidden">
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 md:ml-64 max-md:pt-16 overflow-hidden">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-2 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-2 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -1231,7 +1231,7 @@ const LeadsManagement = () => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <div className="ml-4 flex gap-2">
+              <div className="sm:ml-4 flex flex-wrap gap-2">
                 <select
                   value={filterDays}
                   onChange={(e) =>
@@ -1250,15 +1250,15 @@ const LeadsManagement = () => {
                 </select>
               </div>
             </div>
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               Lead Management <span className="font-semibold">Dashboard</span>
             </h1>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          <div className="p-6">
-            <div className="grid grid-cols-4 gap-4 mb-6">
+          <div className="p-3 md:p-6">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4 mb-6">
               {[
                 // {
                 //   label: 'Total Leads',
@@ -1330,7 +1330,7 @@ const LeadsManagement = () => {
               ))}
             </div>
 
-            <div className="flex justify-between items-center mb-2">
+            <div className="flex flex-wrap gap-2 justify-between items-center mb-2">
               {lastUpdated > 0 && (
                 <p className="text-sm text-gray-500">
                   Last updated at{' '}
@@ -1385,7 +1385,7 @@ const LeadsManagement = () => {
               />
             )}
             {/* Quick Actions Section */}
-            <div className="bg-white p-4 border border-black shadow-sm mb-4 flex gap-4">
+            <div className="bg-white p-4 border border-black shadow-sm mb-4 flex flex-col sm:flex-row gap-4">
               <button
                 onClick={() => navigate('/create-new-lead')}
                 className="flex-1 flex flex-col items-center justify-center border border-gray-300 rounded p-4 hover:bg-gray-100"
@@ -1451,7 +1451,7 @@ const LeadsManagement = () => {
 
       {deleteModal.show && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white p-6 rounded shadow-md w-[400px]">
+          <div className="bg-white p-6 rounded shadow-md w-[calc(100%-2rem)] max-w-[400px]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-black">Confirm Delete</h2>
               <button

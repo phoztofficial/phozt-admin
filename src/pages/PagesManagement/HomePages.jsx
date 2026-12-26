@@ -185,7 +185,7 @@ const HomePages = () => {
     return (
       <div className="flex min-h-screen bg-gray-50">
         <Sidebar />
-        <div className="flex flex-col ml-64 flex-1">
+        <div className="flex flex-col min-w-0 md:ml-64 max-md:pt-16 flex-1">
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-600"></div>
@@ -201,11 +201,11 @@ const HomePages = () => {
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex flex-col ml-64 flex-1">
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+      <div className="flex flex-col min-w-0 md:ml-64 max-md:pt-16 flex-1">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -223,7 +223,7 @@ const HomePages = () => {
                 </div>
               </div>
             </div>
-            <h1 className="text-[32px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[32px] font-semibold text-black">
               Home Pages According to City and Services
             </h1>
           </div>
@@ -231,9 +231,9 @@ const HomePages = () => {
 
         <div className="p-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
               <div>
-                <h1 className="text-[28px] font-bold">Home Pages</h1>
+                <h1 className="text-xl md:text-[28px] font-bold">Home Pages</h1>
                 <p className="text-sm text-gray-600">
                   {pagination.totalItems || 0} total pages •{' '}
                   {pagination.totalPages || 0} pages
@@ -327,7 +327,7 @@ const HomePages = () => {
             {!loading && !error && (
               <div className="bg-white rounded-lg shadow">
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse border border-black">
+                  <table className="w-full max-md:block max-md:overflow-x-auto max-md:whitespace-nowrap border-collapse border border-black">
                     <thead className="bg-gray-50">
                       <tr>
                         <th className="px-6 py-3 text-center text-sm font-semibold text-black border border-black">

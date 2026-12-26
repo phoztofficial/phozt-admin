@@ -206,12 +206,12 @@
 //       <Sidebar />
 
 //       {/* Main Content */}
-//       <div className="flex-1 flex ml-64 flex-col">
+//       <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
 //         {/* Header */}
 //         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
 //           <div className="flex-1 flex flex-col gap-2">
-//             <div className="flex justify-between items-center mt-2 w-full">
-//               <div className="flex items-center border border-black px-2 w-[70%]">
+//             <div className="flex flex-wrap gap-2 justify-between items-center mt-2 w-full">
+//               <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
 //                 <Search size={18} className="text-black mr-2" />
 //                 <input
 //                   type="text"
@@ -226,7 +226,7 @@
 //                 </div>
 //               </div>
 //             </div>
-//             <h1 className="text-[36px] font-semibold text-black">
+//             <h1 className="text-2xl md:text-[36px] font-semibold text-black">
 //               {selectedService} Lead Management
 //             </h1>
 //             <p className="text-[18px] font-normal text-gray-700">
@@ -237,10 +237,10 @@
 //         </div>
 
 //         {/* Content Area */}
-//         <div className="flex-1 overflow-auto p-6">
+//         <div className="flex-1 overflow-auto p-3 md:p-6">
 //           <div className="max-w-7xl mx-auto">
 //             {/* Filters Row */}
-//             <div className="mb-6 flex items-end gap-6">
+//             <div className="mb-6 flex flex-col md:flex-row md:items-end gap-3 md:gap-6">
 //               {/* Service Filter */}
 //               <div className="flex-1">
 //                 <label className="block text-sm font-medium text-black mb-2">
@@ -331,7 +331,7 @@
 //             {/* Service Cards */}
 //             {!vendorGroupsLoading && (
 //               <>
-//                 <div className="grid grid-cols-4 gap-4 mb-6">
+//                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 //                   {serviceCards.map((card) => (
 //                     <div
 //                       key={card.id}
@@ -379,7 +379,7 @@
 //                   </div>
 
 //                   <div className="overflow-x-auto">
-//                     <table className="w-full border-collapse border border-black">
+//                     <table className="w-full border-collapse whitespace-nowrap border border-black">
 //                       <thead className="bg-gray-100">
 //                         <tr>
 //                           <th className="border border-black px-6 py-3 text-left text-xs font-semibold text-black">
@@ -769,12 +769,12 @@ const CategoryDetail = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-black px-2 w-[70%]">
+            <div className="flex flex-wrap gap-2 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-black mr-2" />
                 <input
                   type="text"
@@ -789,7 +789,7 @@ const CategoryDetail = () => {
                 </div>
               </div>
             </div>
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               {selectedService} Lead Management
             </h1>
             <p className="text-[18px] font-normal text-gray-700">
@@ -800,10 +800,10 @@ const CategoryDetail = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
             {/* Filters Row */}
-            <div className="mb-6 flex items-end gap-6">
+            <div className="mb-6 flex flex-col md:flex-row md:items-end gap-3 md:gap-6">
               {/* Service Filter */}
               <div className="flex-1">
                 <label className="block text-sm font-medium text-black mb-2">
@@ -894,7 +894,7 @@ const CategoryDetail = () => {
             {/* Service Cards */}
             {!vendorGroupsLoading && (
               <>
-                <div className="grid grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
                   {serviceCards.map((card) => (
                     <div
                       key={card.id}
@@ -942,7 +942,7 @@ const CategoryDetail = () => {
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full border-collapse border border-black">
+                    <table className="w-full border-collapse whitespace-nowrap border border-black">
                       <thead className="bg-gray-100">
                         <tr>
                           <th className="border border-black px-6 py-3 text-left text-xs font-semibold text-black">

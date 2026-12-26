@@ -396,7 +396,7 @@ const AddArticle = () => {
           MAIN
       ===================================================== */}
 
-      <div className="flex-1 ml-64 flex flex-col">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 flex flex-col">
 
         {/* ===================================================
             HEADER
@@ -404,7 +404,7 @@ const AddArticle = () => {
 
         <div className="bg-white border-b border-black px-6 py-4">
 
-          <div className="flex items-center border border-black px-2 w-[70%]">
+          <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
 
             <Search
               size={18}
@@ -439,7 +439,7 @@ const AddArticle = () => {
                 TITLE / ACTIONS
             =============================================== */}
 
-            <div className="flex justify-between items-center mb-6 border-b border-black pb-4">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6 border-b border-black pb-4">
 
               <div>
                 <h2 className="text-xl font-semibold">

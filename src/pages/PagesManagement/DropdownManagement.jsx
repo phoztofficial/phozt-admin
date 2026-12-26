@@ -204,11 +204,11 @@ const DropdownManagement = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 ml-64 p-6 overflow-y-auto">
+      <div className="flex-1 min-w-0 md:ml-64 max-md:pt-16 p-6 overflow-y-auto">
         <div className="mb-8">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
             <div>
-              <h1 className="text-3xl font-semibold text-gray-900">Sub-Service Management</h1>
+              <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Sub-Service Management</h1>
               <p className="text-gray-600 mt-1">Manage sub-services under navigation services</p>
             </div>
             <button
@@ -372,7 +372,7 @@ const DropdownManagement = () => {
               </div>
 
               {/* Stats Group */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Events Stat</label>
                   <input
@@ -442,7 +442,7 @@ const DropdownManagement = () => {
               </div>
 
               {/* Buttons and WhatsApp Input */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-600 mb-1">Explore Button Label</label>
                   <input

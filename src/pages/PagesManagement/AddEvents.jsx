@@ -27,7 +27,7 @@ const AddEvent = () => {
   return (
     <div className="flex">
       <Sidebar />
-      <div className="ml-64 p-6 w-full">
+      <div className="min-w-0 md:ml-64 max-md:pt-16 p-6 w-full">
         <h1 className="text-2xl mb-4">Events</h1>
         
         <div className="flex gap-2 mb-4">
@@ -43,7 +43,7 @@ const AddEvent = () => {
         </div>
 
         {events.map(event => (
-          <div key={event._id} className="border p-3 mb-2 flex justify-between">
+          <div key={event._id} className="border p-3 mb-2 flex flex-wrap gap-2 justify-between">
             <span>{event.name}</span>
             <button 
               onClick={() => deleteEvent(event._id)}

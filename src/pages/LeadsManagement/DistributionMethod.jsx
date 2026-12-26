@@ -28,12 +28,12 @@ const DistributionMethod = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -48,18 +48,18 @@ const DistributionMethod = () => {
                 </div>
               </div>
             </div>
-            <h1 className="text-[30px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[30px] font-semibold text-black">
               Distribution Method for Leads
             </h1>
           </div>
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-8">
+        <div className="flex-1 overflow-auto p-4 md:p-8">
           <div className="max-w-3xl">
             {/* Form Card */}
-            <div className="bg-white border border-gray-300 rounded-lg p-8">
-              <h2 className="text-[32px] font-normal text-black mb-6">
+            <div className="bg-white border border-gray-300 rounded-lg p-4 md:p-8">
+              <h2 className="text-2xl md:text-[32px] font-normal text-black mb-6">
                 Distribution Method
               </h2>
 
@@ -69,7 +69,7 @@ const DistributionMethod = () => {
                   Select how you want to distribute the selected leads
                 </p>
 
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {/* Auto Distribution */}
                   <div
                     onClick={() => handleMethodChange('auto')}
@@ -84,7 +84,7 @@ const DistributionMethod = () => {
                       alt="Auto Distribution"
                       className="w-10 h-10 mb-3 object-contain"
                     />
-                    <h3 className="text-[24px] font-normal text-black mb-2">
+                    <h3 className="text-lg md:text-[24px] font-normal text-black mb-2">
                       Auto Distribution
                     </h3>
                     <p className="text-[14px] text-black font-normal">
@@ -106,7 +106,7 @@ const DistributionMethod = () => {
                       alt="Manual Assignment"
                       className="w-10 h-10 mb-3 object-contain"
                     />
-                    <h3 className="text-[24px] font-normal text-black mb-2">
+                    <h3 className="text-lg md:text-[24px] font-normal text-black mb-2">
                       Manual Assignment
                     </h3>
                     <p className="text-[14px] font-normal text-black">
@@ -119,13 +119,13 @@ const DistributionMethod = () => {
               {/* Group Selection Algorithm */}
 
               <div className="mb-8 border-t pt-8">
-                <label className="block text-[24px] font-normal text-black mb-4">
+                <label className="block text-lg md:text-[24px] font-normal text-black mb-4">
                   Group Selection Algorithm
                 </label>
                 <select
                   value={selectedAlgorithm}
                   onChange={handleAlgorithmChange}
-                  className="w-full px-4 py-3 border border-black rounded-lg text-[20px] font-normal outline-none focus:border-gray-400 bg-white"
+                  className="w-full px-4 py-3 border border-black rounded-lg text-base md:text-[20px] font-normal outline-none focus:border-gray-400 bg-white"
                 >
                   <option value="based-on-specialty">
                     Based On Group Specialty
@@ -140,7 +140,7 @@ const DistributionMethod = () => {
               <div className="flex gap-4 mt-8">
                 <button
                   onClick={handleSaveChanges}
-                  className="w-[350px] px-6 py-3 bg-white text-black border border-black rounded-lg text-[24px] font-normal hover:bg-gray-100 transition-colors"
+                  className="w-full sm:w-[350px] px-6 py-3 bg-white text-black border border-black rounded-lg text-lg md:text-[24px] font-normal hover:bg-gray-100 transition-colors"
                 >
                   Save Changes
                 </button>

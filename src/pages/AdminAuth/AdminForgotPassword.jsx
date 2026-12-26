@@ -36,7 +36,7 @@ const AdminForgotPassword = () => {
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-4 md:p-8">
         {/* Header */}
         <h2 className="text-2xl font-bold text-gray-800 text-center">
           Forgot Password

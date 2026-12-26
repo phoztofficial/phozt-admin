@@ -176,12 +176,12 @@ const VendorMain = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* Header */}
         <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-black px-2 w-[70%]">
+            <div className="flex flex-wrap gap-2 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-black mr-2" />
                 <input
                   type="text"
@@ -207,7 +207,7 @@ const VendorMain = () => {
                 </div>
               </div>
             </div>
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               Vendor Management
             </h1>
             <p className="text-[18px] font-normal text-gray-700">
@@ -217,7 +217,7 @@ const VendorMain = () => {
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-6">
+        <div className="flex-1 overflow-auto p-3 md:p-6">
           <div className="max-w-7xl mx-auto">
             {/* Error Message */}
             {vendorGroupsError && (
@@ -310,7 +310,7 @@ const VendorMain = () => {
               {/* Services Tab Content */}
               {!vendorGroupsLoading && activeTab === 'services' && (
                 <div>
-                  <div className="mb-4 flex justify-between items-center">
+                  <div className="mb-4 flex flex-wrap gap-2 justify-between items-center">
                     <h3 className="text-lg font-semibold text-gray-900">
                       Services Overview
                     </h3>
@@ -340,7 +340,7 @@ const VendorMain = () => {
                       </button>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                       {services.map((service) => {
                         const serviceImage =
                           serviceIcons[service.title] || photography;

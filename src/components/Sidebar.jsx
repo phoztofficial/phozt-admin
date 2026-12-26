@@ -46,7 +46,7 @@ export default function Sidebar({ collapsed = false }) {
       {/* Mobile Menu Button */}
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="fixed top-4 left-4 z-50 md:hidden bg-white p-2 rounded-lg shadow-lg border"
+        className={`fixed top-3 ${sidebarOpen ? 'left-52' : 'left-4'} z-50 md:hidden bg-white p-2 rounded-lg shadow-lg border`}
       >
         <svg
           className="w-6 h-6 text-gray-700"
@@ -82,7 +82,7 @@ export default function Sidebar({ collapsed = false }) {
 
       {/* Sidebar */}
       <aside
-        className={`bg-white border-r shadow-md h-screen transition-all duration-300 
+        className={`bg-white border-r shadow-md h-[100dvh] top-0 left-0 transition-all duration-300 
           ${collapsed ? 'w-16' : 'w-64'}
           fixed z-40
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
@@ -106,7 +106,7 @@ export default function Sidebar({ collapsed = false }) {
         </div>
 
         {/* Menu */}
-        <nav className="p-2 space-y-0.5 overflow-y-auto h-[calc(100vh-120px)]">
+        <nav className="p-2 space-y-0.5 overflow-y-auto h-[calc(100dvh-140px)]">
           {menuItems.map((item) => {
             const isActive = routeMap[item] === location.pathname;
             return (

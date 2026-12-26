@@ -497,7 +497,7 @@ const ServicePages = () => {
 <Sidebar />
 
 
-<div className="flex flex-col ml-64 flex-1">
+<div className="flex flex-col min-w-0 md:ml-64 max-md:pt-16 flex-1">
 
 
 {/* HEADER */}
@@ -505,10 +505,10 @@ const ServicePages = () => {
 <div className="bg-white border-b px-6 py-4">
 
 
-<div className="flex justify-between items-center">
+<div className="flex flex-wrap gap-3 justify-between items-center">
 
 
-<div className="flex items-center border rounded px-3 w-[70%]">
+<div className="flex items-center border rounded px-3 w-full sm:w-[70%]">
 
 <Search 
 size={18}
@@ -554,7 +554,7 @@ A
 
 
 
-<h1 className="text-3xl font-semibold mt-4">
+<h1 className="text-2xl md:text-3xl font-semibold mt-4">
 
 Service Pages According to City and Services
 
@@ -571,12 +571,12 @@ Service Pages According to City and Services
 
 
 
-<div className="flex justify-between mb-6">
+<div className="flex flex-wrap gap-3 justify-between mb-6">
 
 
 <div>
 
-<h2 className="text-3xl font-bold">
+<h2 className="text-2xl md:text-3xl font-bold">
 
 Service Pages
 
@@ -759,7 +759,7 @@ Loading...
 <div className="bg-white shadow rounded">
 
 
-<table className="w-full border-collapse border">
+<table className="w-full max-md:block max-md:overflow-x-auto max-md:whitespace-nowrap border-collapse border">
 
 
 <thead className="bg-gray-100">

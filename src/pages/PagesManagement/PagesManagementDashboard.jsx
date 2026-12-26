@@ -265,12 +265,12 @@ const PagesManagementDashboard = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col overflow-hidden">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col overflow-hidden">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-start flex-shrink-0">
+        <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
           <div className="flex-1 flex flex-col gap-2">
-            <div className="flex justify-between items-center mt-2 w-full">
-              <div className="flex items-center border border-gray-300 rounded px-2 w-[70%]">
+            <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+              <div className="flex items-center border border-gray-300 rounded px-2 w-full sm:w-[70%]">
                 <Search size={18} className="text-gray-400 mr-2" />
                 <input
                   type="text"
@@ -286,7 +286,7 @@ const PagesManagementDashboard = () => {
               </div>
             </div>
 
-            <h1 className="text-[36px] font-semibold text-black">
+            <h1 className="text-2xl md:text-[36px] font-semibold text-black">
               Pages Management System Dashboard
             </h1>
           </div>
@@ -311,8 +311,8 @@ const PagesManagementDashboard = () => {
             {/* Header Management Section */}
             <div className="bg-white border border-black ">
               <div className="p-5 border-b border-gray-200">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-[24px] font-semibold text-black">
+                <div className="flex flex-wrap gap-3 items-center justify-between">
+                  <h2 className="text-xl md:text-[24px] font-semibold text-black">
                     Header Management
                   </h2>
                   <div className="flex gap-2">
@@ -331,7 +331,7 @@ const PagesManagementDashboard = () => {
 
               <div className="p-5">
                 {/* Tabs */}
-                <div className="flex gap-8 border-b border-gray-200 mb-5">
+                <div className="flex gap-4 md:gap-8 overflow-x-auto whitespace-nowrap border-b border-gray-200 mb-5">
                   <button
                     onClick={() => setActiveHeaderTab('navigation')}
                     className={`pb-3 text-[14px] font-semibold border-b-2 transition-colors ${activeHeaderTab === 'navigation'
@@ -382,7 +382,7 @@ const PagesManagementDashboard = () => {
                 {/* Conditional render for tabs */}
                 {activeHeaderTab === 'navigation' && (
                   <>
-                    <div className="grid grid-cols-3 gap-4 mb-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
                       {navigations.map((nav) => {
                         const navSubServices = getSubServicesForNavigation(
                           nav._id,
@@ -631,14 +631,14 @@ const PagesManagementDashboard = () => {
             {/* Footer Management Section */}
             <div className="bg-white border border-black">
               <div className="p-5 border-b border-gray-200">
-                <h2 className="text-[24px] font-semibold text-gray-900">
+                <h2 className="text-xl md:text-[24px] font-semibold text-gray-900">
                   Footer Management
                 </h2>
               </div>
 
               <div className="p-5">
                 {/* Footer Tabs */}
-                <div className="flex gap-8 border-b border-gray-200 mb-5">
+                <div className="flex gap-4 md:gap-8 overflow-x-auto whitespace-nowrap border-b border-gray-200 mb-5">
                   <button
                     onClick={() => setActiveFooterType('primary')}
                     className={`pb-3 text-[14px] font-semibold border-b-2 transition-colors ${activeFooterType === 'primary'
@@ -710,13 +710,13 @@ const PagesManagementDashboard = () => {
             {/* Page Manager Section */}
             <div className="bg-white border border-black">
               <div className="p-5 border-b border-gray-200">
-                <h2 className="text-[24px] font-semibold text-black">
+                <h2 className="text-xl md:text-[24px] font-semibold text-black">
                   Page Manager
                 </h2>
               </div>
 
               <div className="p-5">
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   {pageManager.map((page) => (
                     <div
                       key={page.id}

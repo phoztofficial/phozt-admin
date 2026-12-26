@@ -120,7 +120,7 @@ const NewAreaModal = ({ isOpen, onClose, onSave, cityPinCode, editingArea }) => 
                             value={formData.areaName}
                             onChange={handleChange}
                             placeholder="Enter the local area name"
-                            className={`w-[500px] px-4 py-3 border text-sm placeholder:text-gray-400 focus:outline-none focus:border-black ${errors.areaName ? 'border-red-500' : 'border-black'}`}
+                            className={`w-full md:w-[500px] px-4 py-3 border text-sm placeholder:text-gray-400 focus:outline-none focus:border-black ${errors.areaName ? 'border-red-500' : 'border-black'}`}
                         />
                         {errors.areaName && (
                             <p className="mt-1 text-sm text-red-600">{errors.areaName}</p>
@@ -139,7 +139,7 @@ const NewAreaModal = ({ isOpen, onClose, onSave, cityPinCode, editingArea }) => 
                             onChange={handleChange}
                             placeholder="Enter 6-digit pincode"
                             maxLength="6"
-                            className={`w-[500px] px-4 py-3 border text-sm placeholder:text-gray-400 focus:outline-none focus:border-black ${errors.pinCode ? 'border-red-500' : 'border-black'}`}
+                            className={`w-full md:w-[500px] px-4 py-3 border text-sm placeholder:text-gray-400 focus:outline-none focus:border-black ${errors.pinCode ? 'border-red-500' : 'border-black'}`}
                         />
                         <p className="mt-1 text-sm text-gray-500">
                             City default pincode: {cityPinCode || 'Not set'}
@@ -158,7 +158,7 @@ const NewAreaModal = ({ isOpen, onClose, onSave, cityPinCode, editingArea }) => 
                             name="status"
                             value={formData.status}
                             onChange={handleChange}
-                            className="w-[500px] px-4 py-3 border border-black text-sm text-gray-900 appearance-none bg-white focus:outline-none focus:border-black cursor-pointer"
+                            className="w-full md:w-[500px] px-4 py-3 border border-black text-sm text-gray-900 appearance-none bg-white focus:outline-none focus:border-black cursor-pointer"
                             style={{
                                 backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23000' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
                                 backgroundRepeat: 'no-repeat',

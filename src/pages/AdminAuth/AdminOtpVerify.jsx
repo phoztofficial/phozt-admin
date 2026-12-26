@@ -39,7 +39,7 @@ const AdminOtpVerify = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="bg-white w-full max-w-md p-8 rounded-lg shadow-md">
+      <div className="bg-white w-full max-w-md p-4 md:p-8 rounded-lg shadow-md">
         {/* Icon */}
         <div className="flex justify-center mb-4">
           <div className="bg-blue-100 p-3 rounded-full">

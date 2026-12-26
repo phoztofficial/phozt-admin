@@ -46,12 +46,12 @@
 //             <Sidebar />
 
 //             {/* Main Content */}
-//             <div className="flex-1 flex ml-64 flex-col">
+//             <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
 //                 {/* Header */}
-//                 <div className="bg-white border-b border-black px-6 py-4 flex justify-between items-start flex-shrink-0">
+//                 <div className="bg-white border-b border-black px-4 md:px-6 py-3 md:py-4 flex justify-between items-start flex-shrink-0">
 //                     <div className="flex-1 flex flex-col gap-2">
-//                         <div className="flex justify-between items-center mt-2 w-full">
-//                             <div className="flex items-center border border-black px-2 w-[70%]">
+//                         <div className="flex flex-wrap gap-3 justify-between items-center mt-2 w-full">
+//                             <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
 //                                 <Search size={18} className="text-black mr-2" />
 //                                 <input
 //                                     type="text"
@@ -69,7 +69,7 @@
 //                                 </div>
 //                             </div>
 //                         </div>
-//                         <h1 className="text-[32px] font-semibold text-black">Dashboard</h1>
+//                         <h1 className="text-2xl md:text-[32px] font-semibold text-black">Dashboard</h1>
 //                     </div>
 //                 </div>
 
@@ -87,7 +87,7 @@
 //                         {/* Edit Article Form */}
 //                         <div className="border border-black p-6">
 //                             {/* Header with buttons */}
-//                             <div className="flex justify-between items-center mb-6 pb-4 border-b border-black">
+//                             <div className="flex flex-wrap gap-3 justify-between items-center mb-6 pb-4 border-b border-black">
 //                                 <h3 className="text-xl font-semibold text-black">Edit Article</h3>
 //                                 <div className="flex gap-3">
 //                                     <button
@@ -123,7 +123,7 @@
 //                                 </div>
 
 //                                 {/* Row with 3 dropdowns */}
-//                                 <div className="grid grid-cols-3 gap-4">
+//                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 //                                     <div>
 //                                         <label className="block text-sm font-semibold text-black mb-2">
 //                                             Article Page category
@@ -446,10 +446,10 @@ const EditArticle = () => {
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
 
-      <div className="flex-1 flex ml-64 flex-col">
+      <div className="flex-1 flex min-w-0 md:ml-64 max-md:pt-16 flex-col">
         {/* HEADER */}
         <div className="bg-white border-b border-black px-6 py-4">
-          <div className="flex items-center border border-black px-2 w-[70%]">
+          <div className="flex items-center border border-black px-2 w-full sm:w-[70%]">
             <Search size={18} className="mr-2" />
             <input
               value={searchQuery}
@@ -458,13 +458,13 @@ const EditArticle = () => {
               placeholder="Search anything here..."
             />
           </div>
-          <h1 className="text-[32px] font-semibold mt-3">Article Management</h1>
+          <h1 className="text-2xl md:text-[32px] font-semibold mt-3">Article Management</h1>
         </div>
 
         {/* FORM */}
         <div className="flex-1 p-6 overflow-auto">
           <div className="bg-white border border-black p-6">
-            <div className="flex justify-between mb-6 border-b border-black pb-4">
+            <div className="flex flex-wrap gap-3 justify-between mb-6 border-b border-black pb-4">
               <h3 className="text-xl font-semibold">Edit Article</h3>
               <div className="flex gap-3">
                 <button
@@ -492,7 +492,7 @@ const EditArticle = () => {
             />
 
             {/* DROPDOWNS */}
-            <div className="grid grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <select
                 name="articlePageCategory"
                 value={formData.articlePageCategory}

@@ -4,6 +4,7 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "https://backend.phozt.com",
 });
 
+
 // Attach vendor token automatically
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('vendorToken');

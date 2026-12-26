@@ -62,7 +62,7 @@ const AdminLogin = () => {
             <div className="w-full h-full bg-white/10 rounded-lg flex items-center justify-center">
               <div className="text-center text-white">
                 <User className="w-24 h-24 text-white mx-auto mb-4" />
-                <h2 className="text-2xl font-bold">Admin Portal</h2>
+                <h2 className="text-2xl font-bold">Phozt Admin Portal</h2>
                 <p className="mt-2 opacity-90">
                   Sign in to manage the platform
                 </p>

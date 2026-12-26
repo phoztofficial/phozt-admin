@@ -16,7 +16,7 @@ API.interceptors.request.use((config) => {
 // Admin API instance with admin token
 const AdminAPI = axios.create({
   // baseURL: 'http://localhost:8080/api/admin',
-  baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/admin` : "https://phozt.com/api/admin",
+  baseURL: `${import.meta.env.VITE_API_URL || "https://backend.phozt.com"}/admin`,
 });
 
 

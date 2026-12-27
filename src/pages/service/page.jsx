@@ -22,7 +22,7 @@ export default function AdminServicePageManager() {
       includedServices: formData.includedServices.split(',').map((s) => s.trim()),
     };
 
-    const res = await fetch('/api/services', {
+    const res = await fetch('/services', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

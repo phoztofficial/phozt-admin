@@ -15,7 +15,7 @@ API.interceptors.request.use((config) => {
 
 // Admin API instance with admin token
 const AdminAPI = axios.create({
-  // baseURL: 'http://localhost:8080/api/admin',
+  // baseURL: 'http://localhost:8080/admin',
   baseURL: `${import.meta.env.VITE_API_URL || "https://backend.phozt.com"}/admin`,
 });
 
@@ -29,8 +29,8 @@ AdminAPI.interceptors.request.use((config) => {
 
 // Navigation API instance for navigation endpoints (without /admin prefix)
 const NavigationAPI = axios.create({
-  // baseURL: 'http://localhost:8080/api',
-  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api",
+  // baseURL: 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com",
 });
 
 
@@ -44,8 +44,8 @@ NavigationAPI.interceptors.request.use((config) => {
 
 // City API instance (without /admin prefix but needs admin token)
 const CityAPI = axios.create({
-  // baseURL: 'http://localhost:8080/api',
-  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api/",
+  // baseURL: 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/",
 });
 
 // Attach admin token for city endpoints
@@ -57,8 +57,8 @@ CityAPI.interceptors.request.use((config) => {
 
 // Pages API instance for pages endpoints
 const PagesAPI = axios.create({
-  // baseURL: 'http://localhost:8000/api',
-  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com/api",
+  // baseURL: 'http://localhost:8000',
+  baseURL: import.meta.env.VITE_API_URL || "https://phozt.com",
 });
 
 // Attach admin token for pages endpoints that need admin access

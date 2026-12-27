@@ -6,8 +6,8 @@
 // (e.g. setPackages(prev => prev.map(p => p.id === pkg.id ? { ...p, cityLinks } : p))).
 //
 // Expects two endpoints to exist:
-//   GET /api/cities                 -> [{ _id, cityName }, ...]
-//   GET /api/admin/subservices      -> [{ _id, title, basicInfo: { slugUrl } }, ...]
+//   GET /cities                 -> [{ _id, cityName }, ...]
+//   GET /admin/subservices      -> [{ _id, title, basicInfo: { slugUrl } }, ...]
 // (see subServiceController addition below if the second doesn't exist yet)
 
 import { useEffect, useState } from "react";
@@ -22,8 +22,8 @@ export default function PackageCityLinks({ cityLinks = [], onChange }) {
 
   useEffect(() => {
     Promise.all([
-      axios.get("/api/cities"),
-      axios.get("/api/admin/subservices"),
+      axios.get("/cities"),
+      axios.get("/admin/subservices"),
     ])
       .then(([citiesRes, subservicesRes]) => {
         setCities(citiesRes.data?.data || citiesRes.data || []);

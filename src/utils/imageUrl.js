@@ -5,7 +5,10 @@
 //   - full URLs (images saved before the S3 move, e.g. res.cloudinary.com)
 //   - data: and blob: previews (new file selections in the form)
 //   - local paths that start with "/" (files bundled with the app)
-const IMAGE_BASE_URL = (import.meta.env.VITE_IMAGE_BASE_URL || "").replace(/\/+$/, "");
+// Falls back to the public S3 bucket so images still load when a build was made
+// without VITE_IMAGE_BASE_URL (a bare key would otherwise resolve against this app's domain).
+const DEFAULT_IMAGE_BASE_URL = "https://phozt-bucket.s3.ap-south-1.amazonaws.com";
+const IMAGE_BASE_URL = (import.meta.env.VITE_IMAGE_BASE_URL || DEFAULT_IMAGE_BASE_URL).replace(/\/+$/, "");
 
 export function resolveImageUrl(value) {
   if (typeof value !== "string") return undefined;

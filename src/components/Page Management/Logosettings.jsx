@@ -1,15 +1,15 @@
-import { resolveImageUrl } from "../../utils/imageUrl";
 // [ADMIN] /Users/personal/Desktop/Phozt-admin/phozt-admin/src/components/Page Management/Logosettings.jsx
 
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchHeader, updateHeader, clearError, clearSuccess } from '../../redux/headerSlice';
+import { resolveImageUrl } from "../../utils/imageUrl";
 import uploadImg from "../../assets/Icons/uploadImg.png";
 
 const LogoSettingsTab = () => {
   const dispatch = useDispatch();
   const { headerData, loading, error, success } = useSelector(state => state.header);
-  
+
   const [width, setWidth] = useState(100);
   const [siteTitle, setSiteTitle] = useState('');
   const [siteLogoFile, setSiteLogoFile] = useState(null);
@@ -23,20 +23,18 @@ const LogoSettingsTab = () => {
 
   // Update local state when headerData changes
   useEffect(() => {
-    if (headerData) {
-      if (headerData.logoSettings) {
-        setWidth(headerData.logoSettings.logoWidth || 100);
-        setSiteTitle(headerData.logoSettings.siteTitle || '');
-        if (headerData.logoSettings.siteLogo) {
-          setLogoPreview(headerData.logoSettings.siteLogo);
-        }
-      }
+    if (headerData?.logoSettings) {
+      setWidth(headerData.logoSettings.logoWidth || 100);
+      setSiteTitle(headerData.logoSettings.siteTitle || '');
+      setLogoPreview(headerData.logoSettings.siteLogo || '');
     }
   }, [headerData]);
 
   // Handle success/error messages
   useEffect(() => {
     if (success) {
+      setSiteLogoFile(null);
+      setSiteIconFile(null);
       alert('Header settings saved successfully!');
       dispatch(clearSuccess());
     }
@@ -53,12 +51,12 @@ const LogoSettingsTab = () => {
 
   const handleLogoChange = (e) => {
     const file = e.target.files[0];
+    e.target.value = ''; // allows picking the same file again
     if (file) {
       setSiteLogoFile(file);
-      // Create preview URL
       const reader = new FileReader();
-      reader.onload = (e) => {
-        setLogoPreview(e.target.result);
+      reader.onload = (event) => {
+        setLogoPreview(event.target.result);
       };
       reader.readAsDataURL(file);
     }
@@ -73,18 +71,20 @@ const LogoSettingsTab = () => {
 
   const handleRemoveLogo = () => {
     setSiteLogoFile(null);
-    setLogoPreview(headerData?.logoSettings?.siteLogo || '');
-    // You can dispatch an action to remove logo from server if needed
+    setLogoPreview('');
   };
 
   const handleSaveChanges = async () => {
+    // An empty preview means the logo was removed
+    let siteLogo = '';
+    if (siteLogoFile) siteLogo = 'uploading...';
+    else if (logoPreview) siteLogo = headerData?.logoSettings?.siteLogo || '';
+
     const formData = {
       logoSettings: {
         siteTitle,
         logoWidth: width,
-        // FIX: siteLogo key was missing here entirely, so the backend
-        // never saw a siteLogo field to update — only siteIcon was included.
-        siteLogo: siteLogoFile ? 'uploading...' : headerData?.logoSettings?.siteLogo || '',
+        siteLogo,
         siteIcon: siteIconFile ? 'uploading...' : headerData?.logoSettings?.siteIcon || '',
       },
       vendorLoginButton: headerData?.vendorLoginButton || { text: 'Vendor Login', link: '/vendor-login', active: true }
@@ -126,9 +126,9 @@ const LogoSettingsTab = () => {
             </label>
             <div className="border border-gray-300 w-80 h-24 flex items-center justify-center bg-gray-50">
               {logoPreview ? (
-                <img 
-                  src={resolveImageUrl(logoPreview)} 
-                  alt="Site Logo" 
+                <img
+                  src={/^(data:|blob:)/.test(logoPreview) ? logoPreview : resolveImageUrl(logoPreview)}
+                  alt="Site Logo"
                   className="max-w-full max-h-full object-contain"
                 />
               ) : (
@@ -136,9 +136,11 @@ const LogoSettingsTab = () => {
               )}
             </div>
             <div className="flex ml-12 gap-3 mt-3">
-              <button 
+              <button
+                type="button"
                 onClick={handleRemoveLogo}
-                className="px-4 py-2 border border-black text-[14px] font-medium hover:bg-gray-50"
+                disabled={!logoPreview}
+                className="px-4 py-2 border border-black text-[14px] font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Remove
               </button>
@@ -160,13 +162,10 @@ const LogoSettingsTab = () => {
               Logo Width
             </label>
             <div className="flex items-center gap-4">
-              {/* Dynamic width bar */}
               <div
                 className="h-2 bg-gray-400 border border-black rounded"
                 style={{ width: `${width}px` }}
               ></div>
-
-              {/* Input to change width */}
               <div className="flex items-center border border-black px-2 py-1 w-16">
                 <input
                   type="number"
@@ -204,11 +203,7 @@ const LogoSettingsTab = () => {
               Site Icon
             </label>
             <label className="flex items-center gap-2 px-3 py-2 border border-black bg-white cursor-pointer">
-              <img
-                src={resolveImageUrl(uploadImg)}
-                alt="Upload Icon"
-                className="w-4 h-4 text-gray-600"
-              />
+              <img src={uploadImg} alt="Upload Icon" className="w-4 h-4" />
               <span className="text-[14px] text-gray-600">
                 {siteIconFile ? siteIconFile.name : (headerData?.logoSettings?.siteIcon ? 'Icon uploaded' : 'Upload icon here')}
               </span>
@@ -225,7 +220,8 @@ const LogoSettingsTab = () => {
 
       {/* Save Button */}
       <div className="flex justify-end">
-        <button 
+        <button
+          type="button"
           onClick={handleSaveChanges}
           disabled={loading}
           className="px-6 py-2 bg-white border border-black text-[16px] font-medium hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
